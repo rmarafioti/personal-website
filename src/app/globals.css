@@ -105,11 +105,16 @@ main {
 section {
   width: 800px;
   text-align: left;
+}
+
+/* FadeInSection only: hidden until it first scrolls into view. A plain <section> is never
+   hidden, since nothing would ever add .visible to it. */
+.fade-in-section {
   opacity: 0;
   transform: translateY(40px);
 }
 
-section.visible {
+.fade-in-section.visible {
   opacity: 1;
   transform: translateY(0px);
   transition:

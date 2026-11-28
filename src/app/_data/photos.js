@@ -26,11 +26,3 @@ export const logo = {
   width: 179,
   height: 118,
 };
-
-// The photo in the contact form's success modal.
-export const formPhoto = {
-  alt: "Placeholder photo",
-  src: "/placeholders/form-photo.svg",
-  width: 560,
-  height: 320,
-};

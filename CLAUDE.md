@@ -19,14 +19,14 @@ Production: this site runs on Vercel at `https://www.richmarafioti.com`. The CMS
 
 ## Site Details
 
-This site's details (URL, Vercel project, media and static folders, pages, the contact form's email service), the abilities it uses and its quirks are in `docs/site.md`.
+This site's details (URL, Vercel project, media and static folders, pages, the contact form's fields), the abilities it uses and its quirks are in `docs/site.md`.
 
 ## Tech Stack Summary
 
 - Framework: Next.js (current stable, App Router) / JavaScript
 - Rendering: static. Server Components by default; CMS content is fetched at build/regeneration time.
 - CMS data: one `server-only` `cmsFetch()` plus a `getX()` function per resource, and `src/app/api/revalidate/route.js` for on-demand revalidation
-- Contact form: a server action, `_lib/sendContactMessage.js`, sending through EmailJS from the server. In the repo but not rendered yet (Standard on every site)
+- Contact form: a server action, `_lib/sendContactMessage.js`, sending through the CMS from the server (`docs/cms/contact.md`), which emails Rich. Rendered on `/contact` (Standard on every site)
 - Images: `next/image`. CMS images come from this site's upload folder in 3DWD's Cloudinary account; the site's own images live in `public/` or in its own Cloudinary folder.
 - Newsletter: a server action, `_lib/subscribeToNewsletter.js`, adding subscribers through Buttondown's API from the server, and an RSS feed of the posts at `/feed.xml`
 - Icons: `react-icons`
@@ -39,14 +39,14 @@ This site's details (URL, Vercel project, media and static folders, pages, the c
 root
 ├── src/
 │   ├── test/
-│   │   ├── setup.js              *stubs server-only; sets the HEADLESS_CMS_*, EMAILJS_* and BUTTONDOWN_API_KEY vars to undefined before each test
+│   │   ├── setup.js              *stubs server-only; sets the HEADLESS_CMS_* and BUTTONDOWN_API_KEY vars to undefined before each test
 │   │   └── helpers.js            *mockFetch (the only fake network) and other edge helpers
 │   └── app/
 │       ├── _components/          *all one-time and reusable components
 │       │   ├── AppWrapper.jsx    *Client Component: the accessibility settings, around every page
 │       │   ├── accessibility/    *AccessMenu.jsx and Toggle.jsx (standard on every site)
-│       │   ├── blog/             *PostList.jsx, PostHeading.jsx and PostBody.jsx: how posts render
-│       │   ├── forms/            *ContactForm.jsx and FormModal.jsx (standard on every site, not rendered yet); NewsletterForm.jsx (in the Footer)
+│       │   ├── blog/             *LatestPosts.jsx (home), PostList.jsx (/blog), PostHeading.jsx and PostBody.jsx: how posts render
+│       │   ├── forms/            *ContactForm.jsx and FormModal.jsx (standard on every site, on /contact); NewsletterForm.jsx (in the Footer)
 │       │   ├── FormattedText.jsx *a post paragraph's formatting as React elements (docs/cms/posts.md)
 │       │   ├── FadeInSection.jsx *scaffold element: a section that fades in when scrolled into view
 │       │   ├── ResponsiveImage.jsx      *scaffold element: one image, a desktop and a mobile source
@@ -64,7 +64,7 @@ root
 │       │   ├── formatPostDate.js *a postDate for display, in UTC so the day never shifts
 │       │   ├── isEmail.js        *the email check shared by the contact form and the newsletter signup
 │       │   ├── siteMetadata.js   *the site's name, production URL, description and RSS alternate link
-│       │   ├── sendContactMessage.js *server action: the only place the contact form's email is sent
+│       │   ├── sendContactMessage.js *server action: the only place a contact message is sent, through the CMS
 │       │   ├── validateContactMessage.js *the contact form's field checks, in the browser and the server action
 │       │   └── subscribeToNewsletter.js *server action: the only place a newsletter subscriber is added (Buttondown)
 │       ├── _styling/             *all module.css files
@@ -74,6 +74,8 @@ root
 │       ├── blog/
 │       │   ├── page.js           */blog: every post
 │       │   └── [slug]/page.js    */blog/<slug>: one post, its Open Graph metadata, 404 when unpublished
+│       ├── contact/
+│       │   └── page.js           */contact: the contact form
 │       ├── feed.xml/
 │       │   └── route.js          */feed.xml: GET only, static, refreshed with the "cms" tag
 │       ├── globals.css           *global styling, the theme variables
@@ -87,7 +89,7 @@ root
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                *copied unchanged from client-kit's templates/ci.yml: jobs cms (drift) and check (lint, test)
-├── .env.example                  *the HEADLESS_CMS_*, EMAILJS_* and BUTTONDOWN_API_KEY names, empty values
+├── .env.example                  *the HEADLESS_CMS_* and BUTTONDOWN_API_KEY names, empty values
 ├── .gitignore                    *create-next-app's, plus !.env.example so the example is committed
 ├── .prettierignore               *docs/cms/, so npm run format never reformats the synced docs
 ├── .prettierrc
@@ -120,7 +122,7 @@ Set up once in the template, then kept by every repo made from it:
 - **`.gitignore`:** create-next-app ignores `.env*`, which also hides `.env.example`. Add `!.env.example` so it is committed.
 - **`.prettierignore`:** list `docs/cms/`, so `npm run format` never reformats the synced docs (any change there fails CI's drift check).
 - **`vitest.config.mjs`:** the node environment, the setup file, `resolve.alias` for @ → `src` (Vitest doesn't read the `jsconfig.json` paths), and `mockReset`, `unstubEnvs` and `unstubGlobals` set to true.
-- **`src/test/setup.js`:** stubs `server-only`, and sets the `HEADLESS_CMS_*` and `EMAILJS_*` vars to undefined in a `beforeEach`, so a real key or secret can never reach a test.
+- **`src/test/setup.js`:** stubs `server-only`, and sets the `HEADLESS_CMS_*` and `BUTTONDOWN_API_KEY` vars to undefined in a `beforeEach`, so a real key or secret can never reach a test.
 - **`next.config.mjs`:** `images.remotePatterns` allows only this site's own folders (`docs/cms/client-website.md` → Images), here the media folder `richmarafioti` and, until Rich has images of his own, the template's `frontend_scaffold` folder.
 - **npm warning:** npm 11 may warn that `unrs-resolver` (from `eslint-config-next`) has an unapproved postinstall script. It's harmless: the platform binary installs as an optional dependency and lint runs fine.
 
@@ -129,11 +131,11 @@ Set up once in the template, then kept by every repo made from it:
 These are part of every 3D Web Dev client website. They are restyled per site but never removed without Rich saying so.
 
 - **The accessibility menu** (`_components/accessibility/`): Theme (light or dark), Remove Font Style (a plain system font), and Font Size (four steps), with Reset. The visitor's choice in the menu wins over their system preference, in the CSS and in every themed image. Every control is a real button, reachable and usable by keyboard.
-- **The contact form** (`_components/forms/`): full name, email and message, checked in the browser and again on the server, sent by `_lib/sendContactMessage.js`, then a success modal. Only Rich decides a site has none; its files are then deleted, not kept unused. On this site it is kept but not rendered: there is no EmailJS account, and the site will likely be the first user of the CMS contact form ability (`3d_wd_backend#126`, Resend), built from its doc once it arrives in `docs/cms/`.
+- **The contact form** (`_components/forms/`): full name, email and message, checked in the browser and again on the server with the CMS's limits, sent through the CMS by `_lib/sendContactMessage.js` (`docs/cms/contact.md`), then a success modal. A hidden honeypot field (`contactCode`) is checked in the server action before the CMS is called. Its questions and whether it takes photos are settled with Rich and recorded in `docs/site.md`; extra questions would go to the CMS as `extras`. On this site it is rendered on `/contact`. Only Rich decides a site has none; its files are then deleted, not kept unused.
 
 ## Scaffold elements
 
-Optional pieces the template ships so a site can start from them: `FadeInSection`, `ResponsiveImage`, `ResponsiveThemeImage`, `usePhotoGallery`. This site is barebones and doesn't know yet which it will use, so by Rich's decision they are all kept, used or not, and are not raised as dead code; the same holds for the unrendered contact form. Delete one only when Rich says the site won't need it. The template's `featureOne` to `featureThree` placeholder pages were deleted, since they were live placeholder URLs.
+Optional pieces the template ships so a site can start from them: `FadeInSection`, `ResponsiveImage`, `ResponsiveThemeImage`, `usePhotoGallery`. This site is barebones and doesn't know yet which it will use, so by Rich's decision they are all kept, used or not, and are not raised as dead code. Delete one only when Rich says the site won't need it. The template's `featureOne` to `featureThree` placeholder pages were deleted, since they were live placeholder URLs.
 
 ## Anti-Patterns to Avoid
 
@@ -141,13 +143,13 @@ Optional pieces the template ships so a site can start from them: `FadeInSection
 `_lib/cmsFetch.js` is the only place the CMS API is called. It adds the API key, the cache tags and the hourly fallback, unwraps `{ data }` and throws on errors. A second fetch to the CMS anywhere else would drift from those rules.
 
 **Never expose a key or secret:**
-`HEADLESS_CMS_API_KEY`, `HEADLESS_CMS_WEBHOOK_SECRET`, the `EMAILJS_*` keys and `BUTTONDOWN_API_KEY` are server-only. Never prefix them with `NEXT_PUBLIC_`, never read them in a Client Component, never commit them, never log them or an Authorization header.
+`HEADLESS_CMS_API_KEY`, `HEADLESS_CMS_WEBHOOK_SECRET` and `BUTTONDOWN_API_KEY` are server-only. Never prefix them with `NEXT_PUBLIC_`, never read them in a Client Component, never commit them, never log them or an Authorization header.
 
 **Never fetch CMS data from the browser:**
 No `useEffect` or client-side hook that calls the CMS. `cmsFetch()` imports `server-only`, and only Server Components call the `getX()` functions. A browser fetch would expose the key and render the content after the page loads, which hurts SEO.
 
 **Never send the contact form or the newsletter signup from the browser:**
-`ContactForm.jsx` calls the `sendContactMessage` server action; it never imports an email SDK or holds an email key. Changing how messages are sent (the CMS contact form ability, which replaces EmailJS) changes that one file. In the same way, `NewsletterForm.jsx` calls the `subscribeToNewsletter` server action, the only place the newsletter vendor is called.
+`ContactForm.jsx` calls the `sendContactMessage` server action; it never calls the CMS or holds its key. That one file sends the message, through the CMS's contact route. In the same way, `NewsletterForm.jsx` calls the `subscribeToNewsletter` server action, the only place the newsletter vendor is called.
 
 **A page must never quietly become dynamic:**
 Fast static pages and SEO are why this site exists. Don't use `cookies()`, `headers()`, `searchParams`, `cache: "no-store"` or `dynamic = "force-dynamic"` on any page. After any change to one that renders CMS content, confirm in the `next build` output that the page is still ○ or ●, not ƒ.
@@ -206,7 +208,7 @@ Keep all code readable and explicit. Comments explain the logic in more abstract
 
 ## Out of Scope (do not build)
 
-- Anything that writes to the CMS: no admin pages or editing of CMS content. The site owner uses the CMS dashboard. The contact form is the one form, and it sends an email; it writes nothing to the CMS until the CMS contact form ability exists and `docs/cms/` specs it.
+- Anything that writes to the CMS: no admin pages or editing of CMS content. The site owner uses the CMS dashboard. The contact form is the one form that sends to the CMS: its message, which the CMS saves and emails to Rich (`docs/cms/contact.md`).
 - Any CMS endpoint not specced in `docs/cms/`.
 - Login, user accounts, a database, or storing any visitor data.
 
@@ -229,7 +231,7 @@ A review is read-only. It produces findings; it never edits code. Fixes are thei
 ### Checklist
 
 1. **Style is consistent** with Code Style above. If two files do the same thing two ways and neither is documented, raise it as a decision.
-2. **No dead code:** unused imports, components, hooks, files, env vars, commented-out code. The Scaffold elements and the contact form are exempt (Scaffold elements).
+2. **No dead code:** unused imports, components, hooks, files, env vars, commented-out code. The Scaffold elements are exempt (Scaffold elements).
 3. **Explicit, then DRY:** extract on the third copy, or the second when the copies could drift.
 4. **Comments are necessary and true**, and every file keeps an accurate header comment.
 5. **Docs match code:** the architecture tree, `docs/site.md`, Progress, `README.md` and `.env.example` describe what is in the repo.
@@ -255,8 +257,8 @@ The boundaries, where a mistake breaks the site silently or leaks a secret:
 - **`getPost()`:** finds the post whose slug the route param names, and returns `null` for one that isn't published.
 - **FormattedText:** every row of the rendering examples in `docs/cms/posts.md`.
 - **The revalidate route:** `401` with the documented body for a missing header, a wrong secret, and an unset `HEADLESS_CMS_WEBHOOK_SECRET`; `200` and the cms tag expired for the right secret. For the unset-secret case, send a full `Bearer <secret>`, not `"Bearer "` with nothing after it: header values are trimmed, so it arrives as `"Bearer"` and fails on length alone, and the test would pass even with the guard deleted.
-- **`sendContactMessage()`:** refuses a missing field or a bad email without calling fetch; sends one request to the email service with the message's fields; reports a failure when the service answers with an error, without logging the keys or the message.
-- **The contact form's success modal** renders after a successful send.
+- **`sendContactMessage()`:** a filled honeypot answers as sent without calling fetch; refuses a missing field, a bad email or an over-long name or message without calling fetch; reports a failure without calling fetch when `HEADLESS_CMS_API_URL` is unset; sends one request to the CMS's contact route with the key, the CSRF header and the message's fields; maps a 400's `fields` onto the form's fields; reports a failure on any other error or a network failure, without logging the key or the message.
+- **The contact form** shows the success modal after a 201, a CMS field message after a 400, and the general failure message otherwise.
 - **`buildFeed()`:** a valid feed for zero, one and several posts (order kept); the guid is the post's id, not a permalink; characters in a header are escaped; a null header or subHeader is left out; a post without a postDate is dated by its createdAt.
 - **`subscribeToNewsletter()`:** a filled honeypot reports success without calling fetch; a bad email is refused without calling fetch; sends one request to the vendor with the email and the visitor's IP; reports a failure when the vendor answers with an error, without logging.
 - **A bug that was fixed:** write the failing test first, then fix the code, so it can't come back.
@@ -281,7 +283,7 @@ Don't write a test for: static markup, styling, metadata, a constant, or Next.js
 
 ### Manual testing
 
-Rendering and the live loop are tested by hand, as the Testing sections of `docs/cms/client-website.md` and each ability doc describe: local rendering against the CMS backend on port 4000, a static `next build`, and a wrong-secret `401` on the deployed route. The CMS operator then runs the webhook and live-update tests from the backend repo. Before the CMS is wired up, the site still builds and renders with no CMS content, since `cmsFetch()` returns empty while `HEADLESS_CMS_API_URL` is unset.
+Rendering and the live loop are tested by hand, as the Testing sections of `docs/cms/client-website.md` and each ability doc describe: local rendering against the CMS (production by default; the local backend on port 4000, with a local key and secret, for anything not yet released: `docs/site.md` → Quirks), a static `next build`, and a wrong-secret `401` on the deployed route. The CMS operator then runs the webhook and live-update tests from the backend repo. Before the CMS is wired up, the site still builds and renders with no CMS content, since `cmsFetch()` returns empty while `HEADLESS_CMS_API_URL` is unset.
 
 The contact form and the accessibility menu are checked in the browser on every change to them: a real message arrives, and every menu setting works by keyboard on a light and a dark system.
 
@@ -313,11 +315,13 @@ Made from `rmarafioti/frontend_scaffold` (Next 16.4.6, React 19.3.1). Issue #1 (
 
 - Every template placeholder marker is filled, and `CLAUDE.md`, `docs/site.md` and `README.md` describe this site.
 - The posts ability per `docs/cms/posts.md`: `getPosts`, `getPost`, FormattedText, and posts on `/` (newest 3), `/blog` and `/blog/[slug]`, with Open Graph and Twitter metadata per post. Tested against a throwaway mock CMS (rendering, the 404, metadata, revalidation) and locally against the production CMS with Rich's test post (header, subHeader, postDate, two paragraphs and an image).
-- Every scaffold element and the contact form are kept, unrendered where unused; the `featureOne` to `featureThree` pages are deleted.
-- The navbar shows Rich's name as text until he has a logo (the logo data and `ResponsiveThemeImage` are kept for it). No social image of the site's own yet: a page or post without an image has no `og:image`.
+- Every scaffold element is kept, unrendered where unused; the `featureOne` to `featureThree` pages are deleted.
+- The navbar has a Home link on the left, where a logo would go (the logo data and `ResponsiveThemeImage` are kept for one), and Blog and Contact as its section links; on mobile, Home and the menu button. No social image of the site's own yet: a page or post without an image has no `og:image`.
 - Onboarded to client-kit (`docs/site.md` → Quirks): app installed, listed in `clients.json`, dry run matching, auto-merge and the `cms`/`check` ruleset on. Left: `autoMerge: true` in client-kit.
 - Issue #5: posts are linked and found by their `slug` (`/blog/test-post-header`; the id URL is a 404). `/feed.xml` (static, teaser items, guid = the post's id) and the footer `NewsletterForm` through `subscribeToNewsletter` to Buttondown (pinned `X-API-Version: 2026-11-10`, double opt-in, a honeypot). The RSS link is in every page's `<head>`, from `FEED_ALTERNATE_TYPES` in `siteMetadata.js`, which the post page repeats since its own `alternates` replaces the layout's. Tested locally against production: a real signup, its confirmation and the subscriber in Buttondown. Left for Rich: write each new-post email in Buttondown by hand, until the RSS-to-email add-on.
-- Next: the contact form, once #126 arrives in `docs/cms/`.
+- Issue #7: the contact form on `/contact` (in the navbar) sends through the CMS contact route (`docs/cms/contact.md`, backend #126), which saves it and emails Rich through Resend. `sendContactMessage` posts with the existing `HEADLESS_CMS_*` URL and key and `X-CSRF-Protection: 1`; a `contactCode` honeypot is checked first; a 400's field messages show next to their fields (`name` → `full_name`), and 401, 413, 429, other failures and an unset URL show the general error. Name at most 100 characters, message at most 5000. Full name, email and message only: no extras, no photos. EmailJS and its four vars are gone, and the success modal has no photo. Tested by Rich from local dev against production: a real message sent and received.
+- Also in #7: the home page lists the newest 3 posts as date and linked header (`LatestPosts.jsx`), with a See all posts link to `/blog`. A plain `<section>` was invisible (the global fade-in rule hid every section until `FadeInSection` revealed it), which hid the home page's posts since #1; the rule is now scoped to `.fade-in-section`. Hover styles apply only to a real pointer (`@media (hover: hover)`), never on touch screens. Local dev points at the production CMS by default; only something not yet released is tested on the local CMS, with a local key and secret (`docs/site.md` → Quirks; `.env.example` has both blocks).
+- Next: the site's UI design, on its own branch. Open for Rich: whether Blog stays a navbar link or the posts live only on `/`.
 - Font size steps are 16, 18, 20 and 22px (`AppWrapper.jsx`). Icon buttons are sized as 1em squares with the padding inside, since the global `button` rule would otherwise resize them.
 - Open for the backend session: the architecture tree lists `AGENTS.md`, but `next dev` 16.4.6 did not write one here.
 

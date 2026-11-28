@@ -2,10 +2,7 @@
 // a click on the backdrop, or Escape.
 "use client";
 
-import Image from "next/image";
 import { IoCloseOutline } from "react-icons/io5";
-
-import { formPhoto } from "@/app/_data/photos";
 
 import styles from "@/app/_styling/form_modal.module.css";
 
@@ -35,7 +32,9 @@ export default function FormModal({ isOpen, closeModal }) {
             <h2 id="form-modal-heading" className={styles.heading}>
               Message Sent!
             </h2>
-            <p className={styles.message}>We will be in touch soon.</p>
+            <p className={styles.message}>
+              Thanks, I&apos;ll get back to you soon.
+            </p>
           </div>
           <button
             type="button"
@@ -47,13 +46,6 @@ export default function FormModal({ isOpen, closeModal }) {
             <IoCloseOutline aria-hidden="true" />
           </button>
         </div>
-        <Image
-          src={formPhoto.src}
-          alt={formPhoto.alt}
-          width={formPhoto.width}
-          height={formPhoto.height}
-          className={styles.form_photo}
-        />
       </div>
     </div>
   );
