@@ -1,7 +1,8 @@
-// The home page: who Rich is, in a line, and his newest posts from the CMS.
+// The home page: who Rich is, in a line, and his newest posts from the CMS, with a link to all
+// of them on the blog.
 import Link from "next/link";
 
-import PostList from "@/app/_components/blog/PostList";
+import LatestPosts from "@/app/_components/blog/LatestPosts";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/app/_lib/siteMetadata";
 
 // How many of the newest posts the home page shows.
@@ -22,8 +23,8 @@ export default function Home() {
       </p>
       <section aria-labelledby="latest-posts">
         <h2 id="latest-posts">Latest posts</h2>
-        <PostList limit={LATEST_POST_COUNT} />
-        <Link href="/blog">All posts</Link>
+        <Link href="/blog">See all posts</Link>
+        <LatestPosts limit={LATEST_POST_COUNT} />
       </section>
     </main>
   );

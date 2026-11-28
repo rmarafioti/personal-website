@@ -1,6 +1,7 @@
 // The site's contact form: full name, email and message. Checks the fields in the browser, sends
-// them through the sendContactMessage server action (which checks them again), then shows the
-// success modal. No email SDK or key is ever in the browser.
+// them through the sendContactMessage server action (which checks them again and sends them
+// through the CMS), then shows the success modal. No key is ever in the browser. A hidden
+// honeypot field catches bots.
 "use client";
 
 import { useState } from "react";
@@ -15,8 +16,24 @@ import {
 
 import styles from "@/app/_styling/contact_form.module.css";
 
-const EMPTY_MESSAGE = { full_name: "", email: "", message: "" };
-const NO_ERRORS = { full_name: false, email: false, message: false };
+const EMPTY_MESSAGE = {
+  full_name: "",
+  email: "",
+  message: "",
+  contactCode: "",
+};
+const NO_ERRORS = {};
+// The order the field errors are listed in.
+const ERROR_FIELDS = ["full_name", "email", "message"];
+
+// The form's values as FormData, the shape the server action reads.
+function toFormData(formValues) {
+  const formData = new FormData();
+  for (const [name, value] of Object.entries(formValues)) {
+    formData.append(name, value);
+  }
+  return formData;
+}
 
 export default function ContactForm() {
   const [formValues, setFormValues] = useState(EMPTY_MESSAGE);
@@ -39,11 +56,11 @@ export default function ContactForm() {
 
     setIsLoading(true);
     setHasSendFailed(false);
-    const result = await sendContactMessage(formValues);
+    const result = await sendContactMessage(toFormData(formValues));
     setIsLoading(false);
 
     if (!result.isSent) {
-      // The server checks the fields again; show its errors if it found any.
+      // The server and the CMS check the fields again; show their errors if they found any.
       if (result.errors) setValidationError(result.errors);
       else setHasSendFailed(true);
       return;
@@ -55,11 +72,6 @@ export default function ContactForm() {
 
   return (
     <article>
-      <h3 className={styles.header}>Form</h3>
-      <p className={styles.sub_header}>
-        Lorem ipsum dolor sit amet consectetur adipiscing elit. Dolor sit amet
-        consectetur adipiscing elit quisque faucibus.
-      </p>
       <form onSubmit={handleSubmit} noValidate>
         <label className={styles.label} htmlFor="contact-full-name">
           Full name*
@@ -95,6 +107,17 @@ export default function ContactForm() {
           value={formValues.message}
           onChange={handleInputChange}
         />
+        {/* The honeypot: off screen and out of the tab order, so only a bot fills it. */}
+        <input
+          className={styles.honeypot}
+          type="text"
+          name="contactCode"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          value={formValues.contactCode}
+          onChange={handleInputChange}
+        />
         <p className={styles.required}>*Required</p>
         <input
           className={styles.send}
@@ -104,16 +127,12 @@ export default function ContactForm() {
         />
 
         <div aria-live="polite">
-          {validationError.full_name && (
-            <p className={styles.required_error}>
-              *Please enter your full name
-            </p>
-          )}
-          {validationError.email && (
-            <p className={styles.required_error}>*Please enter your email</p>
-          )}
-          {validationError.message && (
-            <p className={styles.required_error}>*Please leave us a message</p>
+          {ERROR_FIELDS.filter((field) => validationError[field]).map(
+            (field) => (
+              <p key={field} className={styles.required_error}>
+                *{validationError[field]}
+              </p>
+            ),
           )}
           {hasSendFailed && (
             <p className={styles.required_error}>

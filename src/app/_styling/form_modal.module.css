@@ -30,11 +30,6 @@
   margin-bottom: 0.5rem;
 }
 
-.form_photo {
-  width: 560px;
-  height: auto;
-  margin-bottom: 1rem;
-}
 .message {
   margin-bottom: 2rem;
 }
@@ -64,9 +59,6 @@
   }
   .copy_section {
     margin: 0rem 1rem 0rem 1rem;
-  }
-  .form_photo {
-    width: 100%;
   }
   .message {
     width: 90%;

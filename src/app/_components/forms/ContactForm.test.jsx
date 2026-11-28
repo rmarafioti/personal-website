@@ -1,13 +1,19 @@
 // @vitest-environment jsdom
 // Tests the contact form end to end in a browser-like DOM: a valid message goes through the real
-// sendContactMessage (with the network mocked) and the success modal appears.
+// sendContactMessage (with the network mocked) and the success modal, a CMS field message or the
+// general failure message appears.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { mockFetch } from "@/test/helpers";
 import ContactForm from "./ContactForm";
 
 afterEach(cleanup);
+
+beforeEach(() => {
+  vi.stubEnv("HEADLESS_CMS_API_URL", "https://cms.test");
+  vi.stubEnv("HEADLESS_CMS_API_KEY", "test-api-key");
+});
 
 function fillAndSend() {
   fireEvent.change(screen.getByLabelText("Full name*"), {
@@ -24,7 +30,7 @@ function fillAndSend() {
 
 describe("ContactForm", () => {
   it("shows the success modal after a successful send", async () => {
-    mockFetch({ body: {} });
+    mockFetch({ status: 201, body: { data: { received: true } } });
     render(<ContactForm />);
 
     fillAndSend();
@@ -32,8 +38,31 @@ describe("ContactForm", () => {
     expect(await screen.findByText("Message Sent!")).toBeTruthy();
   });
 
+  it("shows the CMS's field message when it refuses a field", async () => {
+    mockFetch({
+      status: 400,
+      body: {
+        error: {
+          message: "Please fix the highlighted fields.",
+          fields: { email: "Please enter a valid email." },
+        },
+      },
+    });
+    render(<ContactForm />);
+
+    fillAndSend();
+
+    expect(
+      await screen.findByText("*Please enter a valid email."),
+    ).toBeTruthy();
+    expect(screen.queryByText("Message Sent!")).toBeNull();
+  });
+
   it("shows the failure message when the send fails", async () => {
-    mockFetch({ status: 400, body: {} });
+    mockFetch({
+      status: 500,
+      body: { error: { message: "Something went wrong, please try again." } },
+    });
     render(<ContactForm />);
 
     fillAndSend();

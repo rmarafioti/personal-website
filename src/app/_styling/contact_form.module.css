@@ -1,13 +1,5 @@
 /* The contact form (ContactForm.jsx). NewsletterForm.jsx reuses its field, button and message
    styles, so the two forms match. */
-.header {
-  margin-bottom: 0.5rem;
-}
-
-.sub_header {
-  margin-bottom: 1rem;
-}
-
 .name,
 .email,
 .message,
@@ -36,9 +28,12 @@
   transition: background 0.2s ease-in-out;
 }
 
-.send:hover {
-  color: var(--background);
-  background-color: var(--foreground);
+/* Hover styles only for a real pointer (a mouse): touch screens never get them. */
+@media (hover: hover) {
+  .send:hover {
+    color: var(--background);
+    background-color: var(--foreground);
+  }
 }
 
 .required_error {
@@ -64,21 +59,20 @@
 }
 
 @media (max-width: 667px) and (hover: none) {
-  .header {
-    margin-top: 1rem;
-  }
-  .sub_header {
-    margin-bottom: 1rem;
-  }
   .name,
   .email,
   .message,
   .send,
-  .sub_header,
   .form {
     width: 100%;
   }
   .send {
     text-align: center;
   }
+}
+
+/* The honeypot field: functional only, kept off screen so people never see it. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
 }

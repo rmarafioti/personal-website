@@ -102,8 +102,11 @@
   height: 1em;
 }
 
-.sizeItem:hover {
-  border: 1px solid var(--foreground);
+/* Hover styles only for a real pointer (a mouse): touch screens never get them. */
+@media (hover: hover) {
+  .sizeItem:hover {
+    border: 1px solid var(--foreground);
+  }
 }
 
 .indicators {

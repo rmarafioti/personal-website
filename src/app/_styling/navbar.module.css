@@ -1,8 +1,7 @@
-/* The navbar: desktop links, the logo, and the mobile bar and menu (Navbar.jsx). */
+/* The navbar: desktop links, the Home link on the left, and the mobile bar and menu (Navbar.jsx). */
+/* The left Home link's place, where a logo would go. */
 .nav_icon {
   margin-left: 4rem;
-  height: 80px;
-  width: auto;
 }
 
 .link_container {
@@ -21,9 +20,12 @@
   text-decoration: none;
 }
 
-.nav_link:hover {
-  background: rgb(236, 234, 234);
-  border-bottom: none;
+/* Hover styles only for a real pointer (a mouse): touch screens never get them. */
+@media (hover: hover) {
+  .nav_link:hover {
+    background: rgb(236, 234, 234);
+    border-bottom: none;
+  }
 }
 
 .active_link {
@@ -75,10 +77,6 @@
 
 /* dark mode stylings: a dark system, unless the visitor chose light */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .nav_link:hover {
-    color: var(--foreground);
-    background: var(--dm_background);
-  }
   :root:not([data-theme="light"]) .mobile_nav {
     background-color: var(--dm_background);
   }
@@ -88,15 +86,26 @@
   }
 }
 
-[data-theme="dark"] .nav_link:hover {
-  color: var(--foreground);
-  background: var(--dm_background);
-}
-
 [data-theme="dark"] .mobile_nav {
   background-color: var(--dm_background);
 }
 
 [data-theme="dark"] .active_link {
   color: var(--background);
+}
+
+/* The dark nav link hover, for a real pointer only like the light one: a dark system unless the
+   visitor chose light, then a dark choice in the menu. */
+@media (hover: hover) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nav_link:hover {
+    color: var(--foreground);
+    background: var(--dm_background);
+  }
+}
+
+@media (hover: hover) {
+  [data-theme="dark"] .nav_link:hover {
+    color: var(--foreground);
+    background: var(--dm_background);
+  }
 }

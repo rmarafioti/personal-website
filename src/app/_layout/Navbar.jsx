@@ -1,22 +1,21 @@
-// The site navigation: the site name and links on desktop, a Home link and a menu button on
-// mobile.
-// The current page's link is highlighted and marked aria-current. A Client Component for the
-// mobile menu's open state and the current path.
+// The site navigation: a Home link on the left and the section links on desktop; the same Home
+// link and a menu button holding the section links on mobile. The current page's link is
+// highlighted and marked aria-current. A Client Component for the mobile menu's open state and
+// the current path.
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { SITE_NAME } from "@/app/_lib/siteMetadata";
-
 /* naming conventions to define responsive design */
 import pc from "@/app/_styling/navbar.module.css";
 import mobile from "@/app/_styling/mobile_nav.module.css";
 
+// The section links. Home is not one of them: it has its own place on the left.
 const NAV_LINKS = [
-  { href: "/", label: "Home" },
   { href: "/blog", label: "Blog" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function Navbar() {
@@ -40,8 +39,12 @@ export default function Navbar() {
   return (
     <>
       <nav>
-        <Link href="/" className={pc.nav_icon}>
-          {SITE_NAME}
+        <Link
+          href="/"
+          className={`${pc.nav_icon} ${pc.nav_link} ${isActive("/") ? pc.active_link : ""}`}
+          aria-current={isActive("/") ? "page" : undefined}
+        >
+          Home
         </Link>
         <div className={pc.link_container}>
           {NAV_LINKS.map(({ href, label }) => (
@@ -90,7 +93,7 @@ export default function Navbar() {
         className={`${pc.menu} ${isMenuOpen ? pc.active : ""}`}
         aria-label="Mobile Navigation"
       >
-        {NAV_LINKS.filter(({ href }) => href !== "/").map(({ href, label }) => (
+        {NAV_LINKS.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
