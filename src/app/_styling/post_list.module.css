@@ -204,6 +204,22 @@
   margin-top: 2rem;
 }
 
+/* On the blog, every post after the first opens with an empty segment (--spacer-segment): a
+   blank cell in the block, boxed by the post's own side lines, with a line under it, so one
+   post's Read post never sits right on top of the next post. The column lines start below it. */
+.all > li + li {
+  padding-top: var(--spacer-segment);
+}
+
+.all > li + li > article {
+  border-top: var(--stroke) solid var(--line);
+}
+
+.all > li + li::before,
+.all > li + li:has(.readCell)::after {
+  top: var(--spacer-segment);
+}
+
 @media (min-width: 668px) {
   .all .year {
     display: block;

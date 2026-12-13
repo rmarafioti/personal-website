@@ -1,6 +1,7 @@
 // The root layout around every page: the navbar, the accessibility settings (AppWrapper) around
 // the page content, the footer, and the site-wide metadata (including the link to the RSS feed).
-// The favicon is src/app/favicon.ico.
+// The icons are files beside this one, which Next.js links on its own: favicon.ico, icon.svg and
+// apple-icon.png (docs/site.md → Design).
 import AppWrapper from "@/app/_components/AppWrapper";
 import Navbar from "@/app/_layout/Navbar";
 import Footer from "@/app/_layout/Footer";
@@ -26,7 +27,11 @@ export const metadata = {
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
   },
-  twitter: { card: "summary", title: SITE_NAME, description: SITE_DESCRIPTION },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }) {

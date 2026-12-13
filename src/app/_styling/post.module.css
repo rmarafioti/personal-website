@@ -18,13 +18,31 @@
   font-weight: 600;
 }
 
-/* The site owner's line breaks show, and a line of space separates paragraphs. */
+/* The site owner's line breaks show. Each paragraph is a section of the post (Rich opens each with
+   a bold lead-in), so a line separates one paragraph from the next. */
 .paragraph {
   white-space: pre-line;
 }
 
+/* Rich's bold text is a section's title, on its own line, so it is set as a heading: the heading
+   font, at the size of the post names in the lists. */
+.paragraph b {
+  font-family: var(--heading-font);
+  font-size: 1.75em;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* With Remove Font Style on (globals.css → .accessible-font), they take the plain font too. */
+:global(.accessible-font) .paragraph b {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
 .paragraph + .paragraph {
-  margin-top: 1.5em;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: var(--stroke) solid var(--line);
 }
 
 /* A large photo never overflows its container. Framed in the line color, with room around it. */
