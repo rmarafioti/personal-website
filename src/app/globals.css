@@ -1,33 +1,82 @@
 /* Global styles: the reset, the theme variables (light, and dark by system or by choice), and the
    base element styles shared by every page. */
+/* No border by default, but a solid one in the text color, so a rule that sets only a border's
+   width draws a line. */
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
-  border: 0px solid red;
+  border: 0 solid;
 }
 
+/* The colors, from Sanzo Wada's A Dictionary of Color Combinations. The light theme is palette
+   No. 151: Sulphur Yellow paper with Vandar Poel's Blue text and lines. The dark theme is a true
+   dark: Wada's Black (from No. 190) with the Sulphur Yellow as text and lines. Yellow Orange is
+   the accent in both, for fills and link underlines. Text on the accent (--on-accent) is the blue
+   in the light theme, about 4.2:1, so it is only ever large text: 19px or more, and bold; in the
+   dark theme it is the black, about 8.7:1. Every style reads these variables, so the dark theme
+   is only this swap. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --dm_background: #3b3840;
+  --background: #f5ecc2;
+  --foreground: #064f6e;
+  /* Every line: the navbar, the footer, the menus, the forms. The text color in both themes. */
+  --line: var(--foreground);
+  /* The one line weight: every border, separator, underline and outline. */
+  --stroke: 2px;
+  --accent: #f99d1b;
+  --on-accent: #064f6e;
+  /* The accessibility switches' slot line: the accent in the light theme, the line color in the
+     dark theme. */
+  --fader-slot: var(--accent);
+  /* Panels that sit above the page (the accessibility menu, the mobile menu): a little lighter. */
+  --surface: color-mix(in srgb, var(--background) 50%, white);
 
-  --main-font: "Outfit", serif;
+  /* The two fonts, loaded by AppWrapper and named here so they also reach what sits outside
+     AppWrapper's container (the navbar, the footer, the accessibility menu): the heading font for
+     every heading, the copy font for all other text. */
+  --heading-font: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
+  --main-font: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+
+  /* The widest a page's content gets, so lines stay short enough to read comfortably. */
+  --content-width: 680px;
+  /* The space kept at the screen's sides: around the content column, and before the Home link. */
+  --page-gutter: 4rem;
+  /* The navbar's height, desktop and mobile. The navbar is fixed to the top of the screen, and
+     the page is pushed down by this much so it starts below it. */
+  --nav-height: 3.25rem;
+  /* The date column of the post lists (post_list.module.css), and the home page's Latest posts
+     tab above it, so the tab's right line runs on down between the dates and the post names. */
+  --date-column: 14rem;
+  /* The Read post column of the blog's list. */
+  --read-column: 9rem;
+  /* The page column's left edge, from the screen's left: whatever centers a --content-width
+     column, never less than the gutter. The pages, the footer and the navbar's Home link all
+     start here. */
+  --column-edge: max(
+    var(--page-gutter),
+    calc((100vw - var(--content-width)) / 2)
+  );
 }
 
 /* Dark theme: a dark system, unless the visitor chose light in the accessibility menu, or the
    visitor chose dark. The choice is data-theme on <html>, set by AppWrapper. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #111314;
+    --foreground: #f5ecc2;
+    --on-accent: #111314;
+    --fader-slot: var(--line);
+    --surface: color-mix(in srgb, var(--line) 8%, var(--background));
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #111314;
+  --foreground: #f5ecc2;
+  --on-accent: #111314;
+  --fader-slot: var(--line);
+  --surface: color-mix(in srgb, var(--line) 8%, var(--background));
   color-scheme: dark;
 }
 
@@ -41,16 +90,26 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--main-font);
+  /* Room between lines for reading long posts in a monospace font. */
+  line-height: 1.65;
+  padding-top: var(--nav-height);
 }
 
-/* important for accessibility font reszing */
-.appContainer {
-  font-size: 1rem;
+/* A link to a spot on the page scrolls it into view below the navbar, not behind it. */
+html {
+  scroll-padding-top: var(--nav-height);
 }
 
+/* The heading sizes, biggest first: the page's own heading (the hero on the home page), then its
+   section headings. Post names in a list are smaller still (post_list.module.css). */
 h1 {
-  font-size: 2.5em;
+  font-size: 3.5em;
   margin-bottom: 2rem;
+}
+
+/* A page heading and the lead-in right under it read as one block: a small gap between them. */
+h1:has(+ p) {
+  margin-bottom: 0.5rem;
 }
 
 h2,
@@ -59,114 +118,95 @@ h3 {
   margin-bottom: 2rem;
 }
 
-p,
-label,
-button {
-  font-size: 1em;
+/* Every heading: Space Grotesk 700, slightly tightened, with tight line spacing so a heading that
+   wraps stays one block. */
+:is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--heading-font);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
-/* accessibility font style */
-.accessible-font {
+/* All copy is one size: the copy font at the page's size. Form fields and buttons don't inherit
+   the font on their own, so they are told to. */
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/* accessibility font style: the plain font reaches the headings too */
+.accessible-font,
+.accessible-font :is(h1, h2, h3, h4, h5, h6) {
   font-family: Arial, Verdana, sans-serif;
+  letter-spacing: normal;
 }
 
+/* Links keep their underline (the navbar's are the exception), set a little below the text: a
+   thick accent line under text in the page's own color. */
 a {
   color: inherit;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: var(--stroke);
+  text-underline-offset: 0.18em;
 }
 
+/* The navbar stays at the top of the screen; the page scrolls behind it. */
 nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--nav-height);
   display: flex;
-  flex-direction: row;
-  padding: 2rem 0rem 2rem 0rem;
-  align-items: center;
-  border-bottom: 1px solid lightgray;
+  background-color: var(--background);
+  border-bottom: var(--stroke) solid var(--line);
+  z-index: 1000;
 }
 
+/* Every page, and the footer: one column at most --content-width wide, centered on the screen,
+   with everything inside it on the column's left edge. Anything narrower than the column (the
+   newsletter form) stays on that edge too. */
+main,
 footer {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 2rem 1rem 2rem 1rem;
-  border-top: 1px solid lightgray;
+  align-items: flex-start;
+  width: 100%;
+  padding-left: var(--column-edge);
+  padding-right: var(--column-edge);
+}
+
+main > *,
+footer > * {
+  width: 100%;
 }
 
 main {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-items: center;
-  animation: fadeIn 2s ease-in-out;
-  width: 100%;
   min-height: 100vh;
-  padding: 6rem 1rem 6rem 1rem;
+  padding-top: 6rem;
+  padding-bottom: 6rem;
 }
 
-section {
-  width: 800px;
-  text-align: left;
-}
-
-/* FadeInSection only: hidden until it first scrolls into view. A plain <section> is never
-   hidden, since nothing would ever add .visible to it. */
-.fade-in-section {
-  opacity: 0;
-  transform: translateY(40px);
-}
-
-.fade-in-section.visible {
-  opacity: 1;
-  transform: translateY(0px);
-  transition:
-    opacity 1.5s ease-in,
-    transform 1s ease-in;
-}
-
-@media (max-width: 800px) {
-  section {
-    width: 100%;
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.fade-in {
-  animation: fadeIn 1s ease-in-out;
-}
-
-form {
-  width: 600px;
-  text-align: left;
-}
-
-button {
-  font-family: var(--main-font);
-  padding: 0.5rem;
-  border-radius: 5px;
-  width: 120px;
+footer {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  border-top: var(--stroke) solid var(--line);
 }
 
 /* responsive */
 @media (max-width: 667px) {
+  /* The mobile bar inside the navbar draws its own bottom line (navbar.module.css). */
   nav {
     border-bottom: none;
   }
-  footer {
-    width: 100%;
-    font-size: 0.8rem;
+  /* A narrow screen has no room for the desktop gutter. */
+  :root {
+    --page-gutter: 1rem;
   }
   main {
-    width: 100%;
-    padding: 2rem 1rem 6rem 1rem;
-  }
-  form {
-    width: 100%;
+    padding-top: 2rem;
   }
 }

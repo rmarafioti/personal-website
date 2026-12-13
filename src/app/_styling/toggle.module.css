@@ -1,4 +1,7 @@
-/* The on/off switch in the accessibility menu (Toggle.jsx). */
+/* The on/off switch in the accessibility menu (Toggle.jsx), drawn as a sound board fader on its
+   side: a thin horizontal line (the slot) with a flat square cap on it. Off, the cap sits at the
+   left end of the line, filled with the line color; on, it is pushed to the right end and turns
+   the accent. */
 .toggleSection {
   display: flex;
   justify-content: center;
@@ -7,61 +10,58 @@
 
 .toggleContainer {
   position: relative;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  background: linear-gradient(45deg, #908c8c, rgba(255, 255, 255, 0.87));
-  height: 26px;
-  box-shadow: inset 5px 5px 10px #7d7b7b;
-  border-radius: 50px;
-  width: 52px;
-  /* Reset the global button padding so the switch keeps its shape. */
+  width: 44px;
+  height: 24px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  /* No padding: the fader's line and cap fill the button exactly. */
   padding: 0;
   cursor: pointer;
-  transition:
-    background-color 0.3s ease,
-    box-shadow 0.3s ease;
 }
 
-.toggleItem {
-  font-size: 30px;
-  margin: 0rem 0.5rem 0rem 0.5rem;
+/* The slot: a line across the middle of the button, in --fader-slot (globals.css). */
+.toggleContainer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - var(--stroke) / 2);
+  height: var(--stroke);
+  background-color: var(--fader-slot);
 }
 
+/* The cap: a flat square across the slot, filled and outlined with the line color. */
 .toggleButton {
   position: absolute;
-  background-color: rgba(255, 255, 255, 0.87);
-  height: 20px;
-  width: 20px;
-  top: 2.5px;
-  left: 4px;
-  border-radius: 50px;
-  transition: left 0.3s ease-in-out;
-  margin-bottom: 0rem;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 100%;
+  background-color: var(--line);
+  border: var(--stroke) solid var(--line);
+  transition:
+    left 0.2s ease-in-out,
+    background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out;
 }
 
+/* On: the cap is pushed to the right end of the slot and turns the accent, outline and all. */
 .toggled {
-  left: calc(100% - 26px);
+  left: calc(100% - 12px);
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* No slide for visitors who ask for less motion: the cap moves at once. */
+@media (prefers-reduced-motion: reduce) {
+  .toggleButton {
+    transition: none;
+  }
 }
 
 @media (max-width: 667px) {
   .toggleSection {
-    margin-right: 0rem;
     width: 100px;
-  }
-
-  .toggleItem {
-    font-size: 28px;
-    margin: 0rem 0.1rem 0rem 0.1rem;
-  }
-
-  .toggleConatainer {
-    height: 30px;
-    width: 60px;
-  }
-  .toggleButton {
-    height: 22px;
-    width: 22px;
-    top: 2px;
   }
 }

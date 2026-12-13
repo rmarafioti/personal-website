@@ -1,7 +1,8 @@
 // One post's page, at /blog/<slug>: its heading, its body, and the metadata that gives it a
 // preview when it is shared (LinkedIn reads Open Graph). Every published post is built at build
 // time; one published later renders on its first visit and is cached. A post that isn't
-// published shows the site's 404.
+// published shows the site's 404. After the post, a link back to every post.
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import PostBody from "@/app/_components/blog/PostBody";
@@ -12,6 +13,8 @@ import {
   FEED_ALTERNATE_TYPES,
   SITE_DESCRIPTION,
 } from "@/app/_lib/siteMetadata";
+
+import styles from "@/app/_styling/post.module.css";
 
 // The first image in the body, as an Open Graph image, or undefined when there is none.
 function firstImage(body) {
@@ -65,10 +68,15 @@ export default async function Post({ params }) {
 
   return (
     <main>
-      <article>
+      <article className={styles.post}>
         <PostHeading post={post} as="h1" />
         <PostBody body={post.body} />
       </article>
+      <p className={styles.back}>
+        <Link href="/blog">
+          <span aria-hidden="true">← </span>All posts
+        </Link>
+      </p>
     </main>
   );
 }

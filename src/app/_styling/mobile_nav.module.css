@@ -1,25 +1,37 @@
 /* The navbar's mobile menu button and links (Navbar.jsx). */
+/* A square cell filling the bar's height, with the bar's lines on both sides, like Home. */
 #hamMenuContainer {
   display: flex;
   justify-content: center;
   align-items: center;
   position: relative;
-  background-color: var(--foreground);
-  width: 45.5px;
-  height: 45.5px;
-  border-radius: 25px;
-  transition: all 0.5s ease-in-out;
-  /* Reset the global button rules so the menu button keeps its shape. */
+  background-color: var(--background);
+  width: var(--nav-height);
+  border: none;
+  border-left: var(--stroke) solid var(--line);
+  border-right: var(--stroke) solid var(--line);
+  border-radius: 0;
+  /* No padding: the burger lines are centered in the cell by flexbox. */
   padding: 0;
   cursor: pointer;
+}
+
+/* While the menu is open (aria-expanded), the button is highlighted like the current page's nav
+   link: the accent, with its X in the color set on the accent. */
+#hamMenuContainer[aria-expanded="true"] {
+  background-color: var(--accent);
+}
+
+#hamMenuContainer[aria-expanded="true"] .menuButtonBurger::before,
+#hamMenuContainer[aria-expanded="true"] .menuButtonBurger::after {
+  background: var(--on-accent);
 }
 
 .menuButtonBurger {
   position: relative;
   width: 25px;
-  height: 3px;
-  background: var(--background);
-  border-radius: 5px;
+  height: var(--stroke);
+  background: var(--line);
   transition: all 0.5s ease-in-out;
   display: block;
   cursor: pointer;
@@ -30,9 +42,8 @@
   content: "";
   position: absolute;
   width: 25px;
-  height: 3px;
-  background: var(--background);
-  border-radius: 5px;
+  height: var(--stroke);
+  background: var(--line);
   transition: all 0.5s ease-in-out;
   transform-origin: center;
   top: 10px;
@@ -67,11 +78,11 @@
   top: 0;
 }
 
+/* The mobile menu's links: the same large bold label as the navbar's links, each line running
+   the full width of the screen, like the bar's. */
 .nav_link {
+  composes: boldLabel from "./button.module.css";
   text-decoration: none;
-  font-size: 20px;
-  font-weight: 600;
   padding: 1.5rem;
-  margin: 0rem 0.5rem 0rem 0.5rem;
-  border-bottom: 1px solid lightgray;
+  border-bottom: var(--stroke) solid var(--line);
 }

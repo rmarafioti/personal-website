@@ -11,6 +11,10 @@ export default function Blog() {
   return (
     <main>
       <h1>Blog</h1>
+      <p>
+        Long-form posts on analytics engineering, data modeling and the tools I
+        build.
+      </p>
       <PostList />
     </main>
   );

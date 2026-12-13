@@ -2,7 +2,7 @@
 // a click on the backdrop, or Escape.
 "use client";
 
-import { IoCloseOutline } from "react-icons/io5";
+import { FaXmark } from "react-icons/fa6";
 
 import styles from "@/app/_styling/form_modal.module.css";
 
@@ -27,25 +27,21 @@ export default function FormModal({ isOpen, closeModal }) {
       onKeyDown={handleKeyDown}
     >
       <div className={styles.success_modal}>
-        <div className={styles.copy_section}>
-          <div>
-            <h2 id="form-modal-heading" className={styles.heading}>
-              Message Sent!
-            </h2>
-            <p className={styles.message}>
-              Thanks, I&apos;ll get back to you soon.
-            </p>
-          </div>
-          <button
-            type="button"
-            className={styles.closeButton}
-            onClick={closeModal}
-            aria-label="Close"
-            autoFocus
-          >
-            <IoCloseOutline aria-hidden="true" />
-          </button>
+        <div>
+          <h2 id="form-modal-heading" className={styles.heading}>
+            Message Sent!
+          </h2>
+          <p>Thanks, I&apos;ll get back to you soon.</p>
         </div>
+        <button
+          type="button"
+          className={styles.closeButton}
+          onClick={closeModal}
+          aria-label="Close"
+          autoFocus
+        >
+          <FaXmark aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

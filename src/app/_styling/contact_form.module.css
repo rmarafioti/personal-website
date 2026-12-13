@@ -1,77 +1,54 @@
 /* The contact form (ContactForm.jsx). NewsletterForm.jsx reuses its field, button and message
    styles, so the two forms match. */
+
+/* The whole form: narrower than the page column, and spaced from the lead-in above it. */
+.contact {
+  max-width: 480px;
+  margin-top: 2rem;
+}
+
 .name,
 .email,
 .message,
 .send {
-  font-size: 20px;
   display: flex;
   padding: 0.5rem;
   margin: 0.2rem 0rem 1rem 0rem;
-  border-radius: 5px;
-  border: 1px solid var(--foreground);
+  border-radius: 0;
+  border: var(--stroke) solid var(--line);
   width: 100%;
+}
+
+/* The fields: the lighter surface color, so they read as places to type, outlined with the line
+   color. */
+.name,
+.email,
+.message {
+  color: var(--foreground);
+  background-color: var(--surface);
 }
 
 .message {
   height: 120px;
 }
 
+/* Send (and the newsletter's Subscribe): filled with the accent, with the shared large bold label
+   and invert hover (button.module.css). */
 .send {
-  font-size: 18px;
-  font-weight: 600;
+  composes: invertHover boldLabel from "./button.module.css";
   text-align: center;
-  background-color: lightgray;
-  padding: 0.8rem 0.5rem 0.8rem 0.5rem;
+  color: var(--on-accent);
+  background-color: var(--accent);
+  padding: 0.8rem 0.5rem;
   border: none;
   cursor: pointer;
-  transition: background 0.2s ease-in-out;
-}
-
-/* Hover styles only for a real pointer (a mouse): touch screens never get them. */
-@media (hover: hover) {
-  .send:hover {
-    color: var(--background);
-    background-color: var(--foreground);
-  }
 }
 
 .required_error {
   padding-bottom: 0.5rem;
 }
 
-/* dark mode stylings: a dark system, unless the visitor chose light */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.name, .email, .message) {
-    background-color: var(--dm_background);
-  }
-  :root:not([data-theme="light"]) .send {
-    color: var(--background);
-  }
-}
-
-[data-theme="dark"] :is(.name, .email, .message) {
-  background-color: var(--dm_background);
-}
-
-[data-theme="dark"] .send {
-  color: var(--background);
-}
-
-@media (max-width: 667px) and (hover: none) {
-  .name,
-  .email,
-  .message,
-  .send,
-  .form {
-    width: 100%;
-  }
-  .send {
-    text-align: center;
-  }
-}
-
-/* The honeypot field: functional only, kept off screen so people never see it. */
+/* The honeypot field (both forms): functional only, kept off screen so people never see it. */
 .honeypot {
   position: absolute;
   left: -9999px;

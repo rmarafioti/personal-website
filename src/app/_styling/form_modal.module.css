@@ -1,4 +1,6 @@
-/* The contact form's success modal (FormModal.jsx). */
+/* The contact form's success modal (FormModal.jsx): a box like the site's other panels (the
+   lighter --surface, outlined in the line color), on a blurred backdrop over the page. Its
+   heading and message take the site's own sizes. */
 .modal {
   position: fixed;
   display: flex;
@@ -12,59 +14,31 @@
   z-index: 1000;
 }
 
+/* Never wider than the page column, and kept inside the screen's gutters on phones. */
 .success_modal {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  padding: 2rem;
-  border-radius: 5px;
-  background-color: var(--background);
-}
-
-.copy_section {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 2rem;
+  width: var(--content-width);
+  max-width: calc(100% - 2 * var(--page-gutter));
+  padding: 2rem;
+  background-color: var(--surface);
+  border: var(--stroke) solid var(--line);
 }
+
 .heading {
   margin-bottom: 0.5rem;
 }
 
-.message {
-  margin-bottom: 2rem;
-}
-
+/* Close: the shared outlined X (button.module.css), as in the accessibility menu. */
 .closeButton {
-  font-size: 50px;
-  color: var(--foreground);
-  background-color: var(--background);
-  /* A 1em square, padding inside, the size the close icon had before it became a button. */
-  width: 1em;
-  height: 1em;
-  padding: 0.5rem;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.closeButton svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+  composes: closeX from "./button.module.css";
+  flex: none;
 }
 
 @media (max-width: 667px) {
   .success_modal {
-    width: 100%;
-    padding: 1.5rem 0rem 1.5rem 0rem;
-  }
-  .copy_section {
-    margin: 0rem 1rem 0rem 1rem;
-  }
-  .message {
-    width: 90%;
-  }
-  .closeButton {
-    font-size: 40px;
-    padding: 0.2rem;
+    padding: 1.5rem;
   }
 }

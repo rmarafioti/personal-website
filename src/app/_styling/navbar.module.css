@@ -1,35 +1,44 @@
 /* The navbar: desktop links, the Home link on the left, and the mobile bar and menu (Navbar.jsx). */
-/* The left Home link's place, where a logo would go. */
+/* The left Home link's place, where a logo would go: its left line on the page column's left
+   edge (globals.css → --column-edge), so it lines up with the content below. */
 .nav_icon {
-  margin-left: 4rem;
+  margin-left: var(--column-edge);
 }
 
+/* The section links, on the right. The padding keeps the last cell free for the accessibility
+   button, fixed there by access_menu.module.css. */
 .link_container {
   width: 100%;
   display: flex;
-  justify-content: space-evenly;
-  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--nav-height);
 }
 
+/* The section links keep only their left separator: side by side they share one line instead of
+   doubling it, and the accessibility button draws the line after the last one. */
+.link_container .nav_link {
+  border-right: none;
+}
+
+/* Each link fills the bar's full height, so its side borders run from the top of the screen to
+   the bar's bottom border, as separators. */
 .nav_link {
-  width: 120px;
-  text-align: center;
-  font-weight: 600;
-  font-size: 28px;
-  padding: 0.5rem;
+  composes: boldLabel from "./button.module.css";
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Every link is exactly this wide, never shrunk or stretched by the bar. */
+  flex: none;
+  width: 140px;
   text-decoration: none;
+  border-left: var(--stroke) solid var(--line);
+  border-right: var(--stroke) solid var(--line);
 }
 
-/* Hover styles only for a real pointer (a mouse): touch screens never get them. */
-@media (hover: hover) {
-  .nav_link:hover {
-    background: rgb(236, 234, 234);
-    border-bottom: none;
-  }
-}
-
+/* The current page's link: filled with the accent. */
 .active_link {
-  background: lightgray;
+  color: var(--on-accent);
+  background: var(--accent);
 }
 
 .mobile_nav {
@@ -41,71 +50,61 @@
 }
 
 @media (max-width: 667px) {
-  .nav_menu,
+  .link_container,
   .nav_icon {
     display: none;
   }
 
+  /* The mobile bar: fixed to the top of the screen like the navbar it sits in, the same height. */
   .mobile_nav {
     position: fixed;
+    top: 0;
     background-color: var(--background);
     display: flex;
     width: 100%;
-    align-items: center;
+    height: var(--nav-height);
     justify-content: space-between;
-    padding: 2rem 1rem 2rem 1rem;
+    padding: 0 var(--page-gutter);
+    border-bottom: var(--stroke) solid var(--line);
     z-index: 1000;
   }
 
-  /* mobile menu */
+  /* Home fills the bar's height, its side lines running top to bottom as on desktop. */
+  .mobile_nav .nav_link {
+    width: auto;
+    padding: 0 1.5rem;
+  }
 
+  /* The mobile menu: flush under the bar, sliding down out from behind it. Closed, it waits its
+     own height up, behind the bar (one step under the bar's z-index), and hidden (visibility
+     waits for the slide to finish), so its links can't be reached; .active slides it down. */
   .menu {
+    display: flex;
+    position: fixed;
+    top: var(--nav-height);
+    flex-direction: column;
     width: 100%;
-    background-color: var(--background);
-    border-top: 1px solid lightgray;
+    text-align: center;
+    /* The same lighter --surface as the accessibility panel: it sits above the page too. */
+    background-color: var(--surface);
+    z-index: 999;
+    visibility: hidden;
+    transform: translateY(-100%);
+    transition:
+      transform 0.3s ease,
+      visibility 0s linear 0.3s;
   }
 
   .menu.active {
-    display: flex;
-    position: fixed;
-    flex-direction: column;
-    text-align: center;
-    height: 39vh;
-    z-index: 1000;
+    visibility: visible;
+    transform: translateY(0);
+    transition-delay: 0s;
   }
 }
 
-/* dark mode stylings: a dark system, unless the visitor chose light */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .mobile_nav {
-    background-color: var(--dm_background);
-  }
-  /* The active link keeps its light gray highlight, so its text stays dark. */
-  :root:not([data-theme="light"]) .active_link {
-    color: var(--background);
-  }
-}
-
-[data-theme="dark"] .mobile_nav {
-  background-color: var(--dm_background);
-}
-
-[data-theme="dark"] .active_link {
-  color: var(--background);
-}
-
-/* The dark nav link hover, for a real pointer only like the light one: a dark system unless the
-   visitor chose light, then a dark choice in the menu. */
-@media (hover: hover) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .nav_link:hover {
-    color: var(--foreground);
-    background: var(--dm_background);
-  }
-}
-
-@media (hover: hover) {
-  [data-theme="dark"] .nav_link:hover {
-    color: var(--foreground);
-    background: var(--dm_background);
+/* No slide for visitors who ask for less motion: the menu opens and closes at once. */
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    transition: none;
   }
 }

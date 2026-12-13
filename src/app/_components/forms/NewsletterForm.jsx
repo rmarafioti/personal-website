@@ -46,9 +46,7 @@ export default function NewsletterForm() {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <label className={formStyles.label} htmlFor="newsletter-email">
-        Subscribe to the newsletter
-      </label>
+      <label htmlFor="newsletter-email">Subscribe to the newsletter</label>
       <div className={styles.row}>
         <input
           id="newsletter-email"
@@ -68,7 +66,7 @@ export default function NewsletterForm() {
       </div>
       {/* The honeypot: off screen and out of the tab order, so only a bot fills it. */}
       <input
-        className={styles.honeypot}
+        className={formStyles.honeypot}
         type="text"
         name="website"
         tabIndex={-1}

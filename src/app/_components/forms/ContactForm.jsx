@@ -71,11 +71,9 @@ export default function ContactForm() {
   }
 
   return (
-    <article>
+    <article className={styles.contact}>
       <form onSubmit={handleSubmit} noValidate>
-        <label className={styles.label} htmlFor="contact-full-name">
-          Full name*
-        </label>
+        <label htmlFor="contact-full-name">Full name*</label>
         <input
           id="contact-full-name"
           className={styles.name}
@@ -85,9 +83,7 @@ export default function ContactForm() {
           value={formValues.full_name}
           onChange={handleInputChange}
         />
-        <label className={styles.label} htmlFor="contact-email">
-          Email*
-        </label>
+        <label htmlFor="contact-email">Email*</label>
         <input
           id="contact-email"
           className={styles.email}
@@ -97,9 +93,7 @@ export default function ContactForm() {
           value={formValues.email}
           onChange={handleInputChange}
         />
-        <label className={styles.label} htmlFor="contact-message">
-          Your message*
-        </label>
+        <label htmlFor="contact-message">Your message*</label>
         <textarea
           id="contact-message"
           className={styles.message}
@@ -118,7 +112,7 @@ export default function ContactForm() {
           value={formValues.contactCode}
           onChange={handleInputChange}
         />
-        <p className={styles.required}>*Required</p>
+        <p>*Required</p>
         <input
           className={styles.send}
           type="submit"

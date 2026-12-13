@@ -1,0 +1,224 @@
+/* The lists of posts: the home page's newest posts (LatestPosts.jsx) and every post on the blog
+   (PostList.jsx). */
+
+/* No bullets: each post is a cell boxed in the line color, and the cells stack into one block,
+   sharing the line between them (each pulls up over the one above's bottom line), as the navbar
+   cells do. */
+.list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.list > li {
+  position: relative;
+  border: var(--stroke) solid var(--line);
+}
+
+.list > li + li {
+  margin-top: calc(-1 * var(--stroke));
+}
+
+/* A post as a row of cells, their first lines on one baseline: the date, then the post's name
+   (the home page, LatestPosts.jsx), or the date, the name and subHeader, then Read post (the
+   blog, PostList.jsx). The date column is --date-column wide on both, so the lists match, and on
+   the home page the line after it continues the right line of the Latest posts tab above.
+
+   The lines between the cells are drawn by the post itself (::before after the date, ::after
+   before Read post), the full height of the post, so the cells can align on their text and the
+   lines still never break. Inside the post's left border, the date line sits where the tab's
+   right line does: the column's width, less the post's left line and its own width. */
+.list > li::before,
+.list > li:has(.readCell)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--stroke);
+  background-color: var(--line);
+}
+
+.list > li::before {
+  left: calc(var(--date-column) - 2 * var(--stroke));
+}
+
+.list > li:has(.readCell)::after {
+  right: var(--read-column);
+}
+
+.split {
+  display: flex;
+  align-items: baseline;
+}
+
+.dateCell {
+  flex: none;
+  width: calc(var(--date-column) - 2 * var(--stroke));
+  padding: 1.5rem;
+}
+
+.nameCell {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem;
+  margin-left: var(--stroke);
+}
+
+/* The home page's row link: the whole row (the date and name cells, then the reader icon) is one
+   link, with no underline, that inverts on hover like every button. While it does, the line the
+   post draws between the date and the name takes the page color, so it stays visible. The icon
+   cell's line is the text's own color (currentColor), which inverts with it. */
+.rowLink {
+  composes: cellLink from "./button.module.css";
+  display: flex;
+}
+
+.rowLink > .split {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (hover: hover) {
+  .list > li:has(.rowLink:hover)::before {
+    background-color: var(--background);
+  }
+}
+
+.iconCell {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  border-left: var(--stroke) solid currentColor;
+}
+
+.iconCell svg {
+  width: 1.75em;
+  height: 1.75em;
+}
+
+/* Read post: the whole cell is the link, filling the post's height, and inverts on hover like
+   every button. Inside, two parts split by a line: the reader icon, taking the room left, then
+   the label. The line is the text's own color (currentColor), so it stays visible when the cell
+   inverts. */
+.readCell {
+  composes: cellLink from "./button.module.css";
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  width: var(--read-column);
+  margin-left: var(--stroke);
+  font-weight: 700;
+}
+
+.readIcon,
+.readLabel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.readIcon {
+  flex: 1;
+  padding: 1rem;
+  border-bottom: var(--stroke) solid currentColor;
+}
+
+/* The icon, sized with the text, so it grows with the Font Size setting. */
+.readIcon svg {
+  width: 2.5em;
+  height: 2.5em;
+}
+
+.readLabel {
+  padding: 0.75rem 1rem;
+}
+
+/* On phones the cells stack into one: the date sits just above the name, with no line between
+   them, so it reads as the post's date. A post without a date shows only its name. */
+@media (max-width: 667px) {
+  .list > li::before,
+  .list > li:has(.readCell)::after {
+    display: none;
+  }
+
+  .split {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dateCell {
+    width: auto;
+    padding: 1.5rem 1.5rem 0;
+  }
+
+  .dateCell:empty {
+    display: none;
+  }
+
+  .nameCell {
+    margin-left: 0;
+    padding-top: 0.25rem;
+  }
+
+  .dateCell:empty + .nameCell {
+    padding-top: 1.5rem;
+  }
+
+  /* Read post becomes the bottom cell of the post, the full width, under a line. */
+  .nameCell:has(+ .readCell) {
+    padding-bottom: 1.5rem;
+  }
+
+  /* The icon and the label side by side, the line between them upright. */
+  .readCell {
+    flex-direction: row;
+    width: auto;
+    margin-left: 0;
+    border-top: var(--stroke) solid var(--line);
+  }
+
+  .readIcon {
+    flex: none;
+    padding: 0.75rem 1.5rem;
+    border-bottom: none;
+    border-right: var(--stroke) solid currentColor;
+  }
+
+  .readIcon svg {
+    width: 1.75em;
+    height: 1.75em;
+  }
+
+  .readLabel {
+    flex: 1;
+  }
+}
+
+/* The blog's list, spaced from the page's lead-in as the contact form is. Its date column is
+   narrower than the home page's, with the year on its own line, so the post's name has more
+   room. On phones the date is one line again. */
+.all {
+  --date-column: 11rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 668px) {
+  .all .year {
+    display: block;
+  }
+}
+
+/* A post's name in a list is the third heading size, under the page heading and the section
+   headings, whatever its level (h3 on the home page, h2 on the blog), the same as the home page's
+   Latest posts tab. Its gap below is small, so it stays with what follows it in its post. */
+.list :is(h2, h3) {
+  font-size: 1.75em;
+  margin-bottom: 0.5rem;
+}
+
+/* A name with nothing after it in its cell adds no gap of its own above the cell's padding. */
+.list :is(h2, h3):last-child {
+  margin-bottom: 0;
+}

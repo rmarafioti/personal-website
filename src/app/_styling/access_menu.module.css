@@ -1,63 +1,84 @@
-/* The accessibility menu and its open button (AccessMenu.jsx). */
+/* The accessibility menu and its open button (AccessMenu.jsx). The button is the navbar's last
+   cell, and the panel slides in to the left from past the screen's right edge, under the navbar. */
+
+/* The open button: a square cell at the right end of the navbar, as tall as the bar (above its
+   bottom line), with the bar's line on its left. Fixed beside the navbar rather than inside it,
+   since AccessMenu lives in AppWrapper; the navbar leaves room for it (navbar.module.css). Its
+   colors follow the theme through --background and --line. */
 .accessIcon {
-  font-size: 70px;
-  padding: 1rem;
+  composes: iconFill from "./button.module.css";
   position: fixed;
-  top: 114px;
-  right: 0px;
-  border-radius: 10px;
-  border-bottom-right-radius: 0px;
-  border-top-right-radius: 0px;
+  top: 0;
+  right: 0;
+  width: var(--nav-height);
+  height: calc(var(--nav-height) - var(--stroke));
+  padding: 0.75rem;
+  color: var(--line);
   background-color: var(--background);
+  border: none;
+  border-left: var(--stroke) solid var(--line);
+  border-radius: 0;
   z-index: 1000;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  /* A 1em square with the padding inside it, the size the icon had before it became a
-     button (border-box), instead of the global button width. */
-  width: 1em;
-  height: 1em;
-  color: inherit;
 }
 
-/* The icon fills the button inside its padding. */
-.accessIcon svg,
-.sizeItem svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+/* While the panel is open, the button is highlighted like the current page's nav link. */
+.iconOpen {
+  color: var(--on-accent);
+  background-color: var(--accent);
 }
 
+/* The panel, against the right edge just under the navbar. Closed, it waits its own width past
+   the right edge, hidden (visibility waits for the slide to finish), so nothing in it can be
+   reached; .open slides it in to the left. */
 .accessMenu {
-  font-family: Arial, Helvetica, sans-serif;
   display: flex;
   flex-direction: column;
   position: fixed;
-  top: 114px;
-  right: 0px;
-  background: var(--background);
-  padding: 1rem 2rem 1rem 2rem;
-  border-radius: 25px;
-  border-bottom-right-radius: 0px;
-  border-top-right-radius: 0px;
+  top: var(--nav-height);
+  right: 0;
+  /* A little lighter than the page (--surface), so the panel reads as sitting above it. */
+  background: var(--surface);
+  padding: 1rem 2rem;
+  /* Square, with the navbar's line on its left and bottom. No top line of its own (the navbar's
+     bottom line is its top edge), and none on the right, against the screen's edge. */
+  border: var(--stroke) solid var(--line);
+  border-top: none;
+  border-right: none;
   width: 400px;
   z-index: 1000;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-  visibility: visible;
+  visibility: hidden;
+  transform: translateX(100%);
+  transition:
+    transform 0.3s ease,
+    visibility 0s linear 0.3s;
 }
 
+.accessMenu.open {
+  visibility: visible;
+  transform: translateX(0);
+  transition-delay: 0s;
+}
+
+/* No slide for visitors who ask for less motion: the panel opens and closes at once. */
+@media (prefers-reduced-motion: reduce) {
+  .accessMenu {
+    transition: none;
+  }
+}
+
+/* The menu's title, set as a heading: the heading font, like every h1–h6. */
 .menuHeader {
+  font-family: var(--heading-font);
+  letter-spacing: -0.02em;
   font-size: 1.2em;
   font-weight: bold;
   padding: 1rem;
-  margin: 0rem;
 }
 
+/* Close: the shared outlined X (button.module.css), as on the success modal. */
 .closeButton {
-  font-family: Arial, Helvetica, sans-serif;
-  font-weight: bold;
-  color: var(--background);
-  background-color: var(--foreground);
-  cursor: pointer;
+  composes: closeX from "./button.module.css";
 }
 
 .controls {
@@ -69,17 +90,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid lightgray;
+  border-bottom: var(--stroke) solid var(--line);
 }
 
 .headerSection {
   padding-bottom: 0.5rem;
 }
 
-.controlItem,
-.sizeItem {
+.controlItem {
   padding: 0.6rem;
-  margin-bottom: 0rem;
 }
 
 .resizingContainer {
@@ -89,124 +108,51 @@
   width: 180px;
 }
 
+/* The font size − and +: outlined icons, 1em squares with the padding inside, a little more
+   padding than the X so their icons sit smaller. */
 .sizeItem {
-  font-size: 2.6em;
-  color: var(--foreground);
-  padding: 0.8rem;
-  margin: 0.4rem;
-  border-radius: 8px;
-  background-color: lightgray;
-  cursor: pointer;
-  /* A 1em square, padding inside, as for .accessIcon. */
+  composes: outline iconFill from "./button.module.css";
+  font-size: 2em;
   width: 1em;
   height: 1em;
-}
-
-/* Hover styles only for a real pointer (a mouse): touch screens never get them. */
-@media (hover: hover) {
-  .sizeItem:hover {
-    border: 1px solid var(--foreground);
-  }
+  padding: 0.28em;
+  margin: 0.4rem;
 }
 
 .indicators {
   display: flex;
 }
 
+/* The four font size steps as dots: the current one in the accent (orange means current), the
+   others in the line color. */
 .indicator {
   font-size: 12px;
   margin: 0.2rem;
-  color: lightgray;
+  color: var(--line);
 }
 
 .indicator.active {
-  color: var(--foreground);
+  color: var(--accent);
 }
 
+/* Reset: outlined, with the shared large bold label. */
 .resetButton {
-  font-family: Arial, Helvetica, sans-serif;
-  font-weight: bold;
-  background-color: lightgray;
+  composes: outline boldLabel from "./button.module.css";
+  padding: 0.5rem 1.5rem;
   align-self: flex-end;
   margin: 1rem 0rem 0.5rem 0rem;
-  cursor: pointer;
 }
 
-/* dark mode stylings: a dark system, unless the visitor chose light */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.accessMenu, .accessIcon) {
-    background-color: var(--dm_background);
-    border: 1px solid var(--foreground);
-    border-right: none;
-  }
-  :root:not([data-theme="light"]) :is(.sizeItem, .resetButton) {
-    color: var(--background);
-  }
-  :root:not([data-theme="light"]) .closeButton {
-    border: 1px solid var(--foreground);
-  }
-  :root:not([data-theme="light"]) .indicator {
-    color: var(--background);
-  }
-  :root:not([data-theme="light"]) .indicator.active {
-    color: var(--foreground);
-  }
-}
-
-[data-theme="dark"] :is(.accessMenu, .accessIcon) {
-  background-color: var(--dm_background);
-  border: 1px solid var(--foreground);
-  border-right: none;
-}
-
-[data-theme="dark"] :is(.sizeItem, .resetButton) {
-  color: var(--background);
-}
-
-[data-theme="dark"] .closeButton {
-  border: 1px solid var(--foreground);
-}
-
-[data-theme="dark"] .indicator {
-  color: var(--background);
-}
-
-[data-theme="dark"] .indicator.active {
-  color: var(--foreground);
-}
 @media (max-width: 667px) {
+  /* On phones the cell sits just left of the menu button, whose line is on its right. */
   .accessIcon {
-    background-color: var(--foreground);
-    color: var(--background);
-    font-size: 45px;
-    padding: 0.5rem;
-    top: 34px;
-    right: 80px;
-    width: 45.5px;
-    height: 45.5px;
-    border-radius: 25px;
-    box-shadow: none;
+    right: calc(var(--page-gutter) + var(--nav-height));
   }
+  /* Full width, flush under the bar's bottom line, with only its bottom line: its sides are the
+     screen's edges. */
   .accessMenu {
-    top: 96px;
-    right: 0px;
-    border-radius: 0px;
     width: 100%;
-    border-top: 1px solid lightgray;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .accessMenu {
-      border-left: none;
-      border-bottom: none;
-    }
-  }
-  [data-theme="dark"] .accessMenu {
     border-left: none;
-    border-bottom: none;
-  }
-  [data-theme="dark"] .accessIcon {
-    color: var(--background);
-    background-color: var(--foreground);
-    border: none;
+    border-right: none;
   }
 }
