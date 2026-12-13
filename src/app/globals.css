@@ -49,6 +49,11 @@
   --date-column: 14rem;
   /* The Read post column of the blog's list. */
   --read-column: 9rem;
+  /* The inside height of the empty segment in a block of cells: between the posts on the blog, and
+     between the home page's posts and See all posts, so two links never sit right on top of each
+     other. The same as See all posts inside its lines: a line of text and its 1rem padding above
+     and below. */
+  --spacer-segment: calc(1lh + 2rem);
   /* The page column's left edge, from the screen's left: whatever centers a --content-width
      column, never less than the gutter. The pages, the footer and the navbar's Home link all
      start here. */

@@ -1,7 +1,7 @@
 // The site navigation: a Home link on the left and the section links on desktop; the same Home
 // link and a menu button holding the section links on mobile. The current page's link is
-// highlighted and marked aria-current. A Client Component for the mobile menu's open state and
-// the current path.
+// marked aria-current and highlighted in the bar (not in the mobile menu's list). A Client
+// Component for the mobile menu's open state and the current path.
 "use client";
 
 import { useState } from "react";
@@ -20,7 +20,10 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const pathname = usePathname();
+  // When Vercel regenerates the home page after a revalidation, the server renders it with the
+  // path "/index", and hydration keeps that render's classes, so Home loaded unhighlighted.
+  const rawPathname = usePathname();
+  const pathname = rawPathname === "/index" ? "/" : rawPathname;
 
   // A section's link stays highlighted on its sub-pages (Blog on a post).
   function isActive(href) {
@@ -63,7 +66,7 @@ export default function Navbar() {
         <div className={pc.mobile_nav}>
           <Link
             href="/"
-            className={pc.nav_link}
+            className={`${pc.nav_link} ${isActive("/") ? pc.active_link : ""}`}
             aria-current={isActive("/") ? "page" : undefined}
             onClick={closeMenu}
           >

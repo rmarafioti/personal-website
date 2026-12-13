@@ -10,10 +10,12 @@ import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import AccessMenu from "@/app/_components/accessibility/AccessMenu";
 
 // The copy font: 400 for text, 600 for the post subHeaders, 700 for the bold labels (the navbar
-// links, the buttons and the cells that are links).
+// links, the buttons and the cells that are links). The italic is loaded too, so italic text in a
+// post is the font's own italic rather than one the browser slants.
 const ibmPlexMono = IBM_Plex_Mono({
   variable: "--main-font",
   weight: ["400", "600", "700"],
+  style: ["normal", "italic"],
   subsets: ["latin"],
 });
 

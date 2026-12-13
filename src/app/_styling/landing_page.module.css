@@ -44,3 +44,14 @@
 .latest > ul + .seeAll {
   margin-top: calc(-1 * var(--stroke));
 }
+
+/* Between the posts and See all posts, an empty segment (--spacer-segment) as wide as the block,
+   sharing its lines, so the last post's link and See all posts don't sit on top of each other.
+   Drawn by the list itself, so it adds nothing a screen reader would read. */
+.latest > ul:has(+ .seeAll)::after {
+  content: "";
+  /* Its lines are inside its height (border-box), so they are added to the inside height. */
+  height: calc(var(--spacer-segment) + 2 * var(--stroke));
+  margin-top: calc(-1 * var(--stroke));
+  border: var(--stroke) solid var(--line);
+}
