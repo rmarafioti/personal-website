@@ -5,20 +5,32 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Outfit } from "next/font/google";
+import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 
 import AccessMenu from "@/app/_components/accessibility/AccessMenu";
 
-const outfit = Outfit({
+// The copy font: 400 for text, 600 for the post subHeaders, 700 for the bold labels (the navbar
+// links, the buttons and the cells that are links).
+const ibmPlexMono = IBM_Plex_Mono({
   variable: "--main-font",
-  weight: ["300", "600"],
+  weight: ["400", "600", "700"],
+  subsets: ["latin"],
+});
+
+// The headings' font, applied to h1–h6 in globals.css through --heading-font.
+const spaceGrotesk = Space_Grotesk({
+  variable: "--heading-font",
+  weight: "700",
   subsets: ["latin"],
 });
 
 const DARK_SYSTEM_QUERY = "(prefers-color-scheme: dark)";
-const MIN_FONT_SIZE_ADJUST = 1;
-const MAX_FONT_SIZE_ADJUST = 2.5;
-// The four font size steps (1, 1.5, 2, 2.5) give 1rem, 1.125rem, 1.25rem and 1.375rem.
+// The four font size steps, the one place they are set: they give 1rem, 1.125rem, 1.25rem and
+// 1.375rem (16, 18, 20 and 22px). AccessMenu gets them as a prop, for its dots.
+const FONT_SIZE_LEVELS = [1, 1.5, 2, 2.5];
+const FONT_SIZE_STEP = 0.5;
+const MIN_FONT_SIZE_ADJUST = FONT_SIZE_LEVELS[0];
+const MAX_FONT_SIZE_ADJUST = FONT_SIZE_LEVELS[FONT_SIZE_LEVELS.length - 1];
 // theme: null follows the system preference; "light" or "dark" is the visitor's choice.
 const DEFAULT_SETTINGS = {
   theme: null,
@@ -70,12 +82,16 @@ export default function AppWrapper({ children }) {
     }));
   }
 
-  function adjustFontSize(increment) {
+  // direction is 1 (larger) or -1 (smaller): one step, kept within the levels.
+  function adjustFontSize(direction) {
     setSettings((prev) => ({
       ...prev,
       fontSizeAdjust: Math.max(
         MIN_FONT_SIZE_ADJUST,
-        Math.min(MAX_FONT_SIZE_ADJUST, prev.fontSizeAdjust + increment),
+        Math.min(
+          MAX_FONT_SIZE_ADJUST,
+          prev.fontSizeAdjust + direction * FONT_SIZE_STEP,
+        ),
       ),
     }));
   }
@@ -90,14 +106,15 @@ export default function AppWrapper({ children }) {
         isThemeDark={isThemeDark}
         isRemoveFontStyle={settings.isRemoveFontStyle}
         fontSizeAdjust={settings.fontSizeAdjust}
+        fontSizeLevels={FONT_SIZE_LEVELS}
         toggleTheme={toggleTheme}
         toggleRemoveFontStyle={toggleRemoveFontStyle}
         adjustFontSize={adjustFontSize}
         resetSettings={resetSettings}
       />
       <article
-        className={`appContainer ${
-          settings.isRemoveFontStyle ? "accessible-font" : outfit.className
+        className={`appContainer ${spaceGrotesk.variable} ${
+          settings.isRemoveFontStyle ? "accessible-font" : ibmPlexMono.className
         }`}
         style={{ fontSize: `${0.75 + 0.25 * settings.fontSizeAdjust}rem` }}
       >

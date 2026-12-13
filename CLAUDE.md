@@ -48,12 +48,11 @@ root
 │       │   ├── blog/             *LatestPosts.jsx (home), PostList.jsx (/blog), PostHeading.jsx and PostBody.jsx: how posts render
 │       │   ├── forms/            *ContactForm.jsx and FormModal.jsx (standard on every site, on /contact); NewsletterForm.jsx (in the Footer)
 │       │   ├── FormattedText.jsx *a post paragraph's formatting as React elements (docs/cms/posts.md)
-│       │   ├── FadeInSection.jsx *scaffold element: a section that fades in when scrolled into view
 │       │   ├── ResponsiveImage.jsx      *scaffold element: one image, a desktop and a mobile source
 │       │   └── ResponsiveThemeImage.jsx *scaffold element: one image, a light and a dark source
 │       ├── _data/
 │       │   └── photos.js         *the site's own photos (placeholders in the template)
-│       ├── _hooks/               *client-only UI hooks: useModal, useVisibility, usePhotoGallery (scaffold element)
+│       ├── _hooks/               *client-only UI hooks: useModal, usePhotoGallery (scaffold element)
 │       ├── _layout/              *Navbar.jsx and Footer.jsx
 │       ├── _lib/
 │       │   ├── cmsFetch.js       *the only place the CMS API is called (server-only)
@@ -67,7 +66,7 @@ root
 │       │   ├── sendContactMessage.js *server action: the only place a contact message is sent, through the CMS
 │       │   ├── validateContactMessage.js *the contact form's field checks, in the browser and the server action
 │       │   └── subscribeToNewsletter.js *server action: the only place a newsletter subscriber is added (Buttondown)
-│       ├── _styling/             *all module.css files
+│       ├── _styling/             *all module.css files; button.module.css holds the shared button and link pieces
 │       ├── api/
 │       │   └── revalidate/
 │       │       └── route.js      *POST only: checks the webhook secret, expires the "cms" tag
@@ -135,7 +134,7 @@ These are part of every 3D Web Dev client website. They are restyled per site bu
 
 ## Scaffold elements
 
-Optional pieces the template ships so a site can start from them: `FadeInSection`, `ResponsiveImage`, `ResponsiveThemeImage`, `usePhotoGallery`. This site is barebones and doesn't know yet which it will use, so by Rich's decision they are all kept, used or not, and are not raised as dead code. Delete one only when Rich says the site won't need it. The template's `featureOne` to `featureThree` placeholder pages were deleted, since they were live placeholder URLs.
+Optional pieces the template ships so a site can start from them: `ResponsiveImage`, `ResponsiveThemeImage`, `usePhotoGallery`. This site is barebones and doesn't know yet which it will use, so by Rich's decision they are all kept, used or not, and are not raised as dead code. Delete one only when Rich says the site won't need it. The template's `featureOne` to `featureThree` placeholder pages were deleted, since they were live placeholder URLs, and `FadeInSection` (with its `useVisibility` hook and fade-in CSS), since the site's design has no fades.
 
 ## Anti-Patterns to Avoid
 
@@ -320,9 +319,10 @@ Made from `rmarafioti/frontend_scaffold` (Next 16.4.6, React 19.3.1). Issue #1 (
 - Onboarded to client-kit (`docs/site.md` → Quirks): app installed, listed in `clients.json`, dry run matching, auto-merge and the `cms`/`check` ruleset on. Left: `autoMerge: true` in client-kit.
 - Issue #5: posts are linked and found by their `slug` (`/blog/test-post-header`; the id URL is a 404). `/feed.xml` (static, teaser items, guid = the post's id) and the footer `NewsletterForm` through `subscribeToNewsletter` to Buttondown (pinned `X-API-Version: 2026-11-10`, double opt-in, a honeypot). The RSS link is in every page's `<head>`, from `FEED_ALTERNATE_TYPES` in `siteMetadata.js`, which the post page repeats since its own `alternates` replaces the layout's. Tested locally against production: a real signup, its confirmation and the subscriber in Buttondown. Left for Rich: write each new-post email in Buttondown by hand, until the RSS-to-email add-on.
 - Issue #7: the contact form on `/contact` (in the navbar) sends through the CMS contact route (`docs/cms/contact.md`, backend #126), which saves it and emails Rich through Resend. `sendContactMessage` posts with the existing `HEADLESS_CMS_*` URL and key and `X-CSRF-Protection: 1`; a `contactCode` honeypot is checked first; a 400's field messages show next to their fields (`name` → `full_name`), and 401, 413, 429, other failures and an unset URL show the general error. Name at most 100 characters, message at most 5000. Full name, email and message only: no extras, no photos. EmailJS and its four vars are gone, and the success modal has no photo. Tested by Rich from local dev against production: a real message sent and received.
-- Also in #7: the home page lists the newest 3 posts as date and linked header (`LatestPosts.jsx`), with a See all posts link to `/blog`. A plain `<section>` was invisible (the global fade-in rule hid every section until `FadeInSection` revealed it), which hid the home page's posts since #1; the rule is now scoped to `.fade-in-section`. Hover styles apply only to a real pointer (`@media (hover: hover)`), never on touch screens. Local dev points at the production CMS by default; only something not yet released is tested on the local CMS, with a local key and secret (`docs/site.md` → Quirks; `.env.example` has both blocks).
-- Next: the site's UI design, on its own branch. Open for Rich: whether Blog stays a navbar link or the posts live only on `/`.
-- Font size steps are 16, 18, 20 and 22px (`AppWrapper.jsx`). Icon buttons are sized as 1em squares with the padding inside, since the global `button` rule would otherwise resize them.
+- Also in #7: the home page lists the newest 3 posts (`LatestPosts.jsx`), with a See all posts link to `/blog`. Hover styles apply only to a real pointer (`@media (hover: hover)`), never on touch screens. Local dev points at the production CMS by default; only something not yet released is tested on the local CMS, with a local key and secret (`docs/site.md` → Quirks; `.env.example` has both blocks).
+- `style/production-polish` (no issue, by Rich's call): the site's brutalist design, described in `docs/site.md` → Design. Fonts, palette No. 151 (light) and a near-black dark theme, a fixed navbar with the accessibility button as its last cell, sliding menus, 2px lines, the post lists as rows of cells (`post_list.module.css`), the post page's pacing (`post.module.css`), a lead-in on `/blog`, and the success modal boxed like the menus. All fades are gone, with `FadeInSection` and `useVisibility`. The shared button and link pieces are in `button.module.css`; the template's global `button` rule is gone. Left for Rich to check in production: several posts in the lists, widths between 670 and 760px, and the hover states.
+- Font size steps are 16, 18, 20 and 22px, set once in `AppWrapper.jsx` and passed to `AccessMenu.jsx` for its dots.
+- Open for Rich: whether Blog stays a navbar link or the posts live only on `/`.
 - Open for the backend session: the architecture tree lists `AGENTS.md`, but `next dev` 16.4.6 did not write one here.
 
 ## Plan Authoring

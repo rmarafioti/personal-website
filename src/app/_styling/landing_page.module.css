@@ -1,12 +1,46 @@
 /* The home page (page.js). */
-.image_container {
-  width: 800px;
+
+/* Rich's name and the lead-in line under it, read as one block (the small gap between them is
+   globals.css's h1 + lead-in rule), with the usual heading gap after the block. */
+.intro {
   margin-bottom: 2rem;
 }
 
-@media (max-width: 800px) {
-  .image_container {
-    width: 100%;
-    margin-bottom: 1rem;
+/* The Latest posts heading is a tab on the block of posts under it: boxed on every side, sharing
+   its bottom line with the block's top line, and as wide as the posts' date column (globals.css →
+   --date-column), so its right line runs on down between the dates and the post names. Sized as
+   a label, the same as the post names in the block, not as a section heading. On phones, where
+   the posts stack, it is only as wide as its words. */
+.latest h2 {
+  font-size: 1.75em;
+  width: var(--date-column);
+  padding: 1rem 1.5rem;
+  margin-bottom: 0;
+  border: var(--stroke) solid var(--line);
+}
+
+.latest h2 + ul {
+  margin-top: calc(-1 * var(--stroke));
+}
+
+@media (max-width: 667px) {
+  .latest h2 {
+    width: fit-content;
   }
+}
+
+/* See all posts: a cell across the bottom of the block, sharing its top line with the last post,
+   with no underline, inverting on hover like every button. With no posts it sits a little below
+   "No posts yet." instead. */
+.seeAll {
+  composes: cellLink from "./button.module.css";
+  display: block;
+  margin-top: 1rem;
+  padding: 1rem 1.5rem;
+  font-weight: 700;
+  border: var(--stroke) solid var(--line);
+}
+
+.latest > ul + .seeAll {
+  margin-top: calc(-1 * var(--stroke));
 }

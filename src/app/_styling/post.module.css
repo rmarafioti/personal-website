@@ -1,12 +1,44 @@
-/* A post's body (PostBody.jsx): only the functional styles docs/cms/posts.md requires. */
+/* A post's own page (/blog/<slug>) and its parts: PostHeading.jsx, PostBody.jsx. The pacing
+   for long reading, plus the functional styles docs/cms/posts.md requires. */
 
-/* The site owner's line breaks show. */
+/* The heading block (date, header, subHeader) ends in a line before the body starts. */
+.post > header {
+  padding-bottom: 2rem;
+  margin-bottom: 2rem;
+  border-bottom: var(--stroke) solid var(--line);
+}
+
+/* A header with no subHeader after it needs no gap of its own above the line. */
+.post > header h1:last-child {
+  margin-bottom: 0;
+}
+
+/* All copy is one size, so the subHeader stands apart by weight. */
+.subHeader {
+  font-weight: 600;
+}
+
+/* The site owner's line breaks show, and a line of space separates paragraphs. */
 .paragraph {
   white-space: pre-line;
 }
 
-/* A large photo never overflows its container. */
+.paragraph + .paragraph {
+  margin-top: 1.5em;
+}
+
+/* A large photo never overflows its container. Framed in the line color, with room around it. */
 .image {
+  display: block;
   max-width: 100%;
   height: auto;
+  margin: 2rem 0;
+  border: var(--stroke) solid var(--line);
+}
+
+/* After the post: a line, then the way back to every post. */
+.back {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: var(--stroke) solid var(--line);
 }

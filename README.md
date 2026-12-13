@@ -30,4 +30,4 @@ CI (`.github/workflows/ci.yml`) runs lint and tests, and checks that `docs/cms/`
 
 - `CLAUDE.md`: architecture, conventions, testing and the review checklist.
 - `docs/cms/`: how the site talks to the CMS. Synced from `rmarafioti/client-kit` by its Sync workflow (a `3dwd-sync[bot]` pull request); never edited here.
-- `docs/site.md`: this site's details, the abilities it uses and its quirks.
+- `docs/site.md`: this site's details, the abilities it uses, its design and its quirks.

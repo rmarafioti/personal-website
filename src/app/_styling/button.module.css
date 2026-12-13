@@ -1,0 +1,57 @@
+/* The pieces every module shares for buttons and links that act as buttons, composed in with
+   `composes: name from "./button.module.css"`. Orange means on or current (the current page, an
+   open menu, a switch that is on), and fills only the buttons that send a form (Send,
+   Subscribe). Every other button is outlined, and a link that is a whole cell is a cellLink. */
+
+/* The hover every button shares: no motion, the button simply inverts. It fills with the line
+   color and its label or icon takes the background color, in both themes. Only colors change, so
+   nothing moves or resizes. Hover only for a real pointer (a mouse): touch screens never get it. */
+@media (hover: hover) {
+  .invertHover:hover {
+    color: var(--background);
+    background-color: var(--line);
+  }
+}
+
+/* An outlined button: the line color for its label and border, no fill of its own, square. */
+.outline {
+  composes: invertHover;
+  color: var(--line);
+  background-color: transparent;
+  border: var(--stroke) solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* A link that is a whole cell (a post's row, Read post, See all posts): no underline, and the
+   shared invert on hover. */
+.cellLink {
+  composes: invertHover;
+  text-decoration: none;
+}
+
+/* The large bold label of the navbar links and the buttons with text. Text on the accent must be
+   large text to pass contrast (globals.css → the colors): 19px or more, and bold. Every such label
+   matches, so none changes size against another. In em, so it grows with the Font Size setting
+   inside the page (the navbar sits outside it, where 1em is the base size). */
+.boldLabel {
+  font-size: 1.1875em;
+  font-weight: 700;
+}
+
+/* An icon button's icon fills the button inside its padding. */
+.iconFill svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A close button (the accessibility menu's, the success modal's): an outlined 1em square with an
+   X, the padding inside it. */
+.closeX {
+  composes: outline iconFill;
+  font-size: 2em;
+  width: 1em;
+  height: 1em;
+  padding: 0.2em;
+}
