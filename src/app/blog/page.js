@@ -4,7 +4,7 @@ import PostList from "@/app/_components/blog/PostList";
 
 export const metadata = {
   title: "Blog",
-  description: "Every post by Rich Marafioti, newest first.",
+  description: "Reflections on data from Rich Marafioti, newest first.",
 };
 
 export default function Blog() {
@@ -12,8 +12,8 @@ export default function Blog() {
     <main>
       <h1>Blog</h1>
       <p>
-        Long-form posts on analytics engineering, data modeling and the tools I
-        build.
+        Reflections on my work in data, at my job and in my own projects, and
+        now and then what I&apos;m into outside of it.
       </p>
       <PostList />
     </main>

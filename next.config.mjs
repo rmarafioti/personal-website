@@ -3,8 +3,8 @@
 
 // This website's CMS media folder (docs/site.md), given by the CMS.
 const MEDIA_FOLDER = "richmarafioti";
-// The Cloudinary folder of the site's own images (docs/site.md). Until Rich has his own, it is the
-// template's frontend_scaffold folder, which holds the hero in _data/photos.js.
+// The Cloudinary folder of the site's own images (docs/site.md): the template's frontend_scaffold
+// folder, which holds the kept scaffold hero in _data/photos.js. Rich's own images are in public/.
 const STATIC_FOLDER = "frontend_scaffold";
 
 /** @type {import('next').NextConfig} */

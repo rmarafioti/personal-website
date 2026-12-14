@@ -1,0 +1,59 @@
+/* The Projects page's list (ProjectList.jsx), built from the post lists' pieces
+   (post_list.module.css): each project a cell boxed in the line color, the cells stacked into one
+   block sharing the line between them, its links a row of cells along its bottom. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 2rem;
+  list-style: none;
+}
+
+.list > li {
+  border: var(--stroke) solid var(--line);
+}
+
+.list > li + li {
+  margin-top: calc(-1 * var(--stroke));
+}
+
+.about {
+  padding: 1.5rem;
+}
+
+/* The project's name, sized as the post names in the lists are, with the same small gap. */
+.about h2 {
+  font-size: 1.75em;
+  margin-bottom: 0.5rem;
+}
+
+.about p + p {
+  margin-top: 1rem;
+}
+
+/* The links: a row of cells under a line, each closed by a line on its right, so the last link
+   is boxed too where the row runs on past it. */
+.links {
+  display: flex;
+  border-top: var(--stroke) solid var(--line);
+}
+
+.links:empty {
+  display: none;
+}
+
+.link {
+  composes: cellLink from "./button.module.css";
+  padding: 1rem 1.5rem;
+  font-weight: 700;
+  border-right: var(--stroke) solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* An icon beside a link's label (Site's globe, Code's GitHub logo), sized with the text. */
+.link svg {
+  width: 1.25em;
+  height: 1.25em;
+}

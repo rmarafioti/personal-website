@@ -15,6 +15,7 @@ import mobile from "@/app/_styling/mobile_nav.module.css";
 // The section links. Home is not one of them: it has its own place on the left.
 const NAV_LINKS = [
   { href: "/blog", label: "Blog" },
+  { href: "/projects", label: "Projects" },
   { href: "/contact", label: "Contact" },
 ];
 

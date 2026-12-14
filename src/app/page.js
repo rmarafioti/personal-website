@@ -1,8 +1,10 @@
-// The home page: who Rich is, in a line, and his newest posts from the CMS, with a link to all
-// of them on the blog.
+// The home page: who Rich is, in a line, his newest posts from the CMS with a link to all of them
+// on the blog, then About: his photo and his story.
+import Image from "next/image";
 import Link from "next/link";
 
 import LatestPosts from "@/app/_components/blog/LatestPosts";
+import { portrait } from "@/app/_data/photos";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/app/_lib/siteMetadata";
 
 import styles from "@/app/_styling/landing_page.module.css";
@@ -21,8 +23,9 @@ export default function Home() {
       <header className={styles.intro}>
         <h1>{SITE_NAME}</h1>
         <p>
-          Analytics engineer. I write here about analytics engineering, data
-          modeling and the tools I build.
+          I work across the data lifecycle, from the questions we ask to the
+          models we build and the dashboards people read. Here&apos;s what
+          I&apos;m building, learning and writing about.
         </p>
       </header>
       <section aria-labelledby="latest-posts" className={styles.latest}>
@@ -31,6 +34,49 @@ export default function Home() {
         <Link className={styles.seeAll} href="/blog">
           See all posts
         </Link>
+      </section>
+      <section aria-labelledby="about" className={styles.about}>
+        <h2 id="about">About</h2>
+        <div className={styles.aboutRow}>
+          {/* Half the column (at most 340px) beside the text; the whole screen's width on
+              phones, where the cells stack. */}
+          <Image
+            className={styles.portrait}
+            src={portrait.src}
+            width={portrait.width}
+            height={portrait.height}
+            alt={portrait.alt}
+            sizes="(max-width: 667px) 100vw, 340px"
+          />
+          <div className={styles.aboutText}>
+            <p>
+              I studied at the Rhode Island School of Design, where I received a
+              BFA in Illustration, then spent twenty years as a tattoo artist in
+              Chicago, the last ten running my own shop. Owning a business
+              taught me how much good decisions depend on reliable numbers, and
+              my background in the arts taught me to care about making complex
+              information clear. In 2024 I moved my career into tech.
+            </p>
+          </div>
+        </div>
+        <div className={styles.aboutMore}>
+          <p>
+            Today I&apos;m an analytics engineer in K-12 education, working with
+            school districts and education organizations from raw data to the
+            dashboards their teams use. Day to day that means modeling data in
+            dbt and BigQuery, writing the tests that catch problems before they
+            reach a report, and turning what a district wants to know into
+            metrics it can trust.
+          </p>
+          <p>
+            I&apos;m most interested in how reliable data helps schools see
+            what&apos;s working for their students and staff. Outside of work
+            you&apos;ll find me at one of Chicago&apos;s incredible art museums,
+            using my AMC A-List to catch the latest film, or digging through the
+            dusty bins of Midwest record shops for rare &apos;60s and &apos;70s
+            soul 45s.
+          </p>
+        </div>
       </section>
     </main>
   );
