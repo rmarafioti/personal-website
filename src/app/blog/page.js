@@ -1,11 +1,13 @@
 // The blog: every published post from the CMS, newest first. Static, regenerated when the CMS
 // calls /api/revalidate.
 import PostList from "@/app/_components/blog/PostList";
+import { pageMetadata } from "@/app/_lib/siteMetadata";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Blog",
   description: "Reflections on data from Rich Marafioti, newest first.",
-};
+  path: "/blog",
+});
 
 export default function Blog() {
   return (

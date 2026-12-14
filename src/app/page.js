@@ -1,27 +1,53 @@
 // The home page: who Rich is, in a line, his newest posts from the CMS with a link to all of them
-// on the blog, then About: his photo and his story.
+// on the blog, then About: his photo and his story. The page is marked up as a schema.org Person
+// in microdata (itemScope/itemProp), so search engines know who the site is about; the details
+// not shown on the page (his role, his profiles, his school) are invisible <meta>/<link> tags.
 import Image from "next/image";
 import Link from "next/link";
 
 import LatestPosts from "@/app/_components/blog/LatestPosts";
 import { portrait } from "@/app/_data/photos";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/app/_lib/siteMetadata";
+import {
+  JOB_TITLE,
+  SAME_AS,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+  pageMetadata,
+} from "@/app/_lib/siteMetadata";
 
 import styles from "@/app/_styling/landing_page.module.css";
 
 // How many of the newest posts the home page shows.
 const LATEST_POST_COUNT = 3;
+// Rich's school, the Person's alumniOf.
+const SCHOOL = "Rhode Island School of Design";
 
-export const metadata = {
-  title: { absolute: SITE_NAME },
+export const metadata = pageMetadata({
+  title: { absolute: SITE_TITLE },
   description: SITE_DESCRIPTION,
-};
+  path: "/",
+});
 
 export default function Home() {
   return (
-    <main>
+    <main itemScope itemType="https://schema.org/Person">
+      <meta itemProp="jobTitle" content={JOB_TITLE} />
+      <link itemProp="url" href={SITE_URL} />
+      <link itemProp="image" href={`${SITE_URL}${portrait.src}`} />
+      {SAME_AS.map((profile) => (
+        <link key={profile} itemProp="sameAs" href={profile} />
+      ))}
+      <div
+        itemProp="alumniOf"
+        itemScope
+        itemType="https://schema.org/CollegeOrUniversity"
+      >
+        <meta itemProp="name" content={SCHOOL} />
+      </div>
       <header className={styles.intro}>
-        <h1>{SITE_NAME}</h1>
+        <h1 itemProp="name">{SITE_NAME}</h1>
         <p>
           I work across the data lifecycle, from the questions we ask to the
           models we build and the dashboards people read. Here&apos;s what

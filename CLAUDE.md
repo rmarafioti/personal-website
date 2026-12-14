@@ -62,11 +62,12 @@ root
 │       │   ├── getPosts.js       *the published posts, newest first (docs/cms/posts.md)
 │       │   ├── getPost.js        *one post by the /blog/[slug] param, found in getPosts()
 │       │   ├── buildFeed.js      *the posts as RSS 2.0, one teaser item per post, guid = the post's id
+│       │   ├── buildSitemap.js   *the sitemap's entries: the site's pages, then each post dated by its updatedAt
 │       │   ├── parseParagraph.js *a paragraph's text as formatting segments (docs/cms/posts.md)
 │       │   ├── formatPostDate.js *a postDate for display, in UTC so the day never shifts
 │       │   ├── isEmail.js        *the email check shared by the contact form and the newsletter signup
 │       │   ├── shareCardImage.js *the share card, the image a shared link shows (docs/site.md → Design)
-│       │   ├── siteMetadata.js   *the site's name, production URL, description and RSS alternate link
+│       │   ├── siteMetadata.js   *the site's name, URL, title, description, Rich's role and profiles, the RSS link, pageMetadata()
 │       │   ├── sendContactMessage.js *server action: the only place a contact message is sent, through the CMS
 │       │   ├── validateContactMessage.js *the contact form's field checks, in the browser and the server action
 │       │   └── subscribeToNewsletter.js *server action: the only place a newsletter subscriber is added (Buttondown)
@@ -87,6 +88,7 @@ root
 │       ├── projects/
 │       │   └── page.js           */projects: Rich's projects
 │       ├── opengraph-image.js, twitter-image.js *the site's share card, on every page but a post
+│       ├── sitemap.js, robots.js *the sitemap (static, refreshed with the "cms" tag) and robots.txt
 │       ├── globals.css           *global styling, the theme variables
 │       ├── layout.js             *root layout (AppWrapper, Navbar, Footer, site-wide metadata)
 │       ├── not-found.js          *the site's 404
@@ -207,7 +209,10 @@ CMS images use the `src`, `width`, `height` and `altText` the CMS sends (`alt={a
 Data the site uses that isn't CMS content (a list of its own photos, for example) lives in `_data/`.
 
 **Every page has metadata:**
-Each page exports metadata with at least a title and description, since search is the reason the site is static.
+Each page exports metadata with at least a title and description, since search is the reason the site is static. Every page but a post builds it with `pageMetadata()` (`_lib/siteMetadata.js`): its canonical URL, its own share title and URL, the feed link and the site's share card. A post's page builds its own article metadata. A new page is added to `buildSitemap.js`'s page list too.
+
+**Structured data is microdata:**
+schema.org data is plain `itemScope`/`itemType`/`itemProp` attributes, with invisible `<meta>`/`<link>` tags for details the page doesn't show: a Person on `/`, a BlogPosting on each post. Never a JSON-LD `<script>`, by Rich's decision, since it would need `dangerouslySetInnerHTML`.
 
 **Saving notes:**
 When Rich asks to save or remember something, write it into the most fitting project md file (`CLAUDE.md`, `docs/site.md` or `README.md`, never `docs/cms/`), not only into private memory, so it survives a context clear. In plan mode, where only the plan file can be edited, put the doc edit in the plan.
@@ -268,6 +273,7 @@ The boundaries, where a mistake breaks the site silently or leaks a secret:
 - **The revalidate route:** `401` with the documented body for a missing header, a wrong secret, and an unset `HEADLESS_CMS_WEBHOOK_SECRET`; `200` and the cms tag expired for the right secret. For the unset-secret case, send a full `Bearer <secret>`, not `"Bearer "` with nothing after it: header values are trimmed, so it arrives as `"Bearer"` and fails on length alone, and the test would pass even with the guard deleted.
 - **`sendContactMessage()`:** a filled honeypot answers as sent without calling fetch; refuses a missing field, a bad email or an over-long name or message without calling fetch; reports a failure without calling fetch when `HEADLESS_CMS_API_URL` is unset; sends one request to the CMS's contact route with the key, the CSRF header and the message's fields; maps a 400's `fields` onto the form's fields; reports a failure on any other error or a network failure, without logging the key or the message.
 - **The contact form** shows the success modal after a 201, a CMS field message after a 400, and the general failure message otherwise.
+- **`buildSitemap()`:** the site's pages alone when there are no posts; each post at its own page after them, in order, dated by its updatedAt.
 - **`buildFeed()`:** a valid feed for zero, one and several posts (order kept); the guid is the post's id, not a permalink; characters in a header are escaped; a null header or subHeader is left out; a post without a postDate is dated by its createdAt.
 - **`subscribeToNewsletter()`:** a filled honeypot reports success without calling fetch; a bad email is refused without calling fetch; sends one request to the vendor with the email and the visitor's IP; reports a failure when the vendor answers with an error, without logging.
 - **A bug that was fixed:** write the failing test first, then fix the code, so it can't come back.
@@ -334,6 +340,7 @@ Made from `rmarafioti/frontend_scaffold` (Next 16.4.6, React 19.3.1). Issue #1 (
 - Font size steps are 16, 18, 20 and 22px, set once in `AppWrapper.jsx` and passed to `AccessMenu.jsx` for its dots.
 - `fix/home-link-and-paragraph-lines` (no issue, Rich's fixes after the first real post): Home is highlighted on first load (Vercel's regeneration renders `/` as `/index`, which the navbar now treats as `/`), on mobile too; the mobile menu's links are not highlighted, by Rich's call. A line between post paragraphs, and bold in a post paragraph set as a section title (Space Grotesk, 1.75em), since Rich uses bold only for those; Plex Mono's real italic is loaded. The RM favicon (`icon.svg`, `favicon.ico`, `apple-icon.png`). Share cards, design B, from `_lib/shareCardImage.js`: one per post (header, subHeader) and one for the site, built static with the `cms` tag, used even for a post with images. The empty segment (`--spacer-segment`) between the home page's posts and See all posts, and between posts on `/blog`. All in `docs/site.md` → Design. Left for Rich after deploy: refresh the post's preview in LinkedIn's Post Inspector, and check Home's highlight on the deployed home page after the next CMS change.
 - `content/launch-copy-and-projects` (no issue, Rich's launch copy): the site is framed as where people in data and potential employers keep up with Rich, not only a blog. New lead-ins on `/`, `/blog` and `/contact`, and `SITE_DESCRIPTION` is "Projects, posts and what I'm working on in data." (no name, since it is the share card's subtitle under the name). The home page ends with About: Rich's portrait (`public/rich-marafioti.jpg`, `portrait` in `_data/photos.js`) and first paragraph in a row of boxed cells, the other two paragraphs boxed under it; on phones the photo is boxed on top and the text unboxed. A Projects page, `/projects`, in the navbar between Blog and Contact: the projects are the site's own data (`_data/projects.js`), not CMS content, each a cell with its name, description, Built with, and Site (globe), Code (GitHub logo) and Read the post links, each only when set. First project: Curb Mishaps, with no post yet (`postSlug: null`). The Projects lead-in is one sentence until most projects have posts.
+- `feat/seo` (no issue, Rich's call before launch): the home page's title is "Rich Marafioti | Analytics Engineer"; every page but a post gets its canonical URL, its own share title and URL, the feed link and the site's share card from `pageMetadata()` (`siteMetadata.js`), which names the share card since a page's own `openGraph` drops the inherited one. `/sitemap.xml` (`buildSitemap.js`, tested; static, refreshed with the `cms` tag) and `/robots.txt`. Microdata, not JSON-LD, by Rich's decision: a Person on `/` and a BlogPosting on each post (docs/site.md → SEO). `SHARE_CARD_SIZE` moved to `siteMetadata.js`. Left for Rich after deploy: check `/` and the post in Google's Rich Results Test, verify the domain in Google Search Console (a TXT record in Namecheap) and submit the sitemap, add richmarafioti.com to his LinkedIn and GitHub and link it from curbmishaps.com, and refresh the post in LinkedIn's Post Inspector before the Wednesday launch post.
 - Open for Rich: a visual for the project cards. Tried and dropped: the project's share card and two chart screenshots as a tab on the card, and the image in a post-row cell.
 - Open for the backend session: bold section titles are styled `<b>`, not real headings, since posts have only paragraphs and images. A heading element would come from client-kit's `posts.md` first.
 - Open for the backend session: the architecture tree lists `AGENTS.md`, but `next dev` 16.4.6 did not write one here.
