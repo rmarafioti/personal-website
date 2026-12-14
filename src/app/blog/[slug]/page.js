@@ -1,8 +1,8 @@
 // One post's page, at /blog/<slug>: its heading, its body, and the metadata that gives it a
 // preview when it is shared (LinkedIn reads Open Graph), with its share card as the image. Every
 // published post is built at build time; one published later renders on its first visit and is
-// cached. A post that isn't published shows the site's 404. After the post, a link back to every
-// post.
+// cached. A post that isn't published shows the site's 404. The post is marked up as a schema.org
+// BlogPosting in microdata. After the post, a link back to every post.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -13,6 +13,8 @@ import { getPosts } from "@/app/_lib/getPosts";
 import {
   FEED_ALTERNATE_TYPES,
   SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
 } from "@/app/_lib/siteMetadata";
 
 import styles from "@/app/_styling/post.module.css";
@@ -52,9 +54,31 @@ export default async function Post({ params }) {
   const post = await getPost(slug);
   if (!post) notFound();
 
+  const url = `${SITE_URL}/blog/${slug}`;
+
   return (
     <main>
-      <article className={styles.post}>
+      {/* A schema.org BlogPosting in microdata, so search engines know the post's headline,
+          dates and author. Its details are invisible <meta>/<link> tags, so the post's own
+          components stay as they are. The headline only when the post has a header. */}
+      <article
+        className={styles.post}
+        itemScope
+        itemType="https://schema.org/BlogPosting"
+      >
+        {post.header && <meta itemProp="headline" content={post.header} />}
+        <meta
+          itemProp="datePublished"
+          content={post.postDate ?? post.createdAt}
+        />
+        <meta itemProp="dateModified" content={post.updatedAt} />
+        <link itemProp="url" href={url} />
+        <link itemProp="mainEntityOfPage" href={url} />
+        <link itemProp="image" href={`${url}/opengraph-image`} />
+        <div itemProp="author" itemScope itemType="https://schema.org/Person">
+          <meta itemProp="name" content={SITE_NAME} />
+          <link itemProp="url" href={SITE_URL} />
+        </div>
         <PostHeading post={post} as="h1" />
         <PostBody body={post.body} />
       </article>

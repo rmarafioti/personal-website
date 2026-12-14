@@ -6,9 +6,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-import { SITE_URL } from "@/app/_lib/siteMetadata";
+import { SHARE_CARD_SIZE, SITE_URL } from "@/app/_lib/siteMetadata";
 
-export const SHARE_CARD_SIZE = { width: 1200, height: 630 };
 export const SHARE_CARD_CONTENT_TYPE = "image/png";
 
 // The palette of globals.css: ImageResponse can't read CSS variables, so the values are repeated.

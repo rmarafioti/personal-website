@@ -7,10 +7,9 @@ import { getPost } from "@/app/_lib/getPost";
 import { getPosts } from "@/app/_lib/getPosts";
 import {
   SHARE_CARD_CONTENT_TYPE,
-  SHARE_CARD_SIZE,
   shareCardImage,
 } from "@/app/_lib/shareCardImage";
-import { SITE_NAME } from "@/app/_lib/siteMetadata";
+import { SHARE_CARD_SIZE, SITE_NAME } from "@/app/_lib/siteMetadata";
 
 export const alt = `A post on ${SITE_NAME}'s blog`;
 export const size = SHARE_CARD_SIZE;
