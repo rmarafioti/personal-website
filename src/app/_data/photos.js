@@ -1,7 +1,15 @@
-// The site's own images (not CMS content). The template's hero is in its frontend_scaffold
-// Cloudinary folder, the others are neutral placeholders in public/placeholders/. A client
-// website replaces each with its own image, in public/ or in its static image folder on
-// Cloudinary (docs/site.md), keeping real width, height and alt.
+// The site's own images (not CMS content). Rich's portrait is in public/. The template's hero is
+// in its frontend_scaffold Cloudinary folder, the others are neutral placeholders in
+// public/placeholders/; the scaffold elements that would show them are kept, unrendered
+// (CLAUDE.md → Scaffold elements). Every image keeps real width, height and alt.
+
+// Rich's portrait, in the home page's About section.
+export const portrait = {
+  src: "/rich-marafioti.jpg",
+  width: 1200,
+  height: 1500,
+  alt: "Rich Marafioti, in round glasses and a blue patterned shirt, against a blue background",
+};
 
 // The home page hero: one image with a desktop and a mobile source (ResponsiveImage).
 export const heroPhoto = {

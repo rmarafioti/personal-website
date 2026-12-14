@@ -12,8 +12,8 @@ export default function Contact() {
     <main>
       <h1>Contact</h1>
       <p>
-        Questions about analytics engineering, a post, or working together? Send
-        me a message.
+        Have a question, a thought on a post, or just want to talk data? Drop me
+        a line.
       </p>
       <ContactForm />
     </main>

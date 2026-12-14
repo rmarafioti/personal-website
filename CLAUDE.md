@@ -5,7 +5,7 @@
 
 ## Project Overview
 
-Rich Marafioti's personal website (`https://www.richmarafioti.com`): for now a short landing page about Rich, an analytics engineer, and his blog, whose long posts he links to from shorter LinkedIn posts. Rich is the site owner: he writes the posts in the CMS (the posts ability). The site is barebones and will grow; what it adds next isn't decided yet. It was made from the `rmarafioti/frontend_scaffold` template and is a 3DWD client like any other, kept in step with `rmarafioti/client-kit` by its Sync workflow.
+Rich Marafioti's personal website (`https://www.richmarafioti.com`): where people in data and potential employers keep up with what Rich, an analytics engineer, is doing: a home page with his newest posts and an About, his blog, whose long posts he links to from shorter LinkedIn posts, and his projects. Rich is the site owner: he writes the posts in the CMS (the posts ability). The site is barebones and will grow; what it adds next isn't decided yet. It was made from the `rmarafioti/frontend_scaffold` template and is a 3DWD client like any other, kept in step with `rmarafioti/client-kit` by its Sync workflow.
 
 The site owner manages part of the site's content in the 3D Web Dev Headless CMS. This site fetches that content from the CMS's public API and renders it. Everything else on the site (pages, layout, styling, its own images) lives in this repo.
 
@@ -47,12 +47,14 @@ root
 │       │   ├── accessibility/    *AccessMenu.jsx and Toggle.jsx (standard on every site)
 │       │   ├── blog/             *LatestPosts.jsx (home), PostList.jsx (/blog), PostHeading.jsx and PostBody.jsx: how posts render
 │       │   ├── forms/            *ContactForm.jsx and FormModal.jsx (standard on every site, on /contact); NewsletterForm.jsx (in the Footer)
+│       │   ├── projects/         *ProjectList.jsx: the projects in _data/projects.js (/projects)
 │       │   ├── FormattedText.jsx *a post paragraph's formatting as React elements (docs/cms/posts.md)
 │       │   ├── ResponsiveImage.jsx      *scaffold element: one image, a desktop and a mobile source
 │       │   └── ResponsiveThemeImage.jsx *scaffold element: one image, a light and a dark source
 │       ├── _fonts/               *TTF fonts for the share cards (ImageResponse can't use next/font)
 │       ├── _data/
-│       │   └── photos.js         *the site's own photos (placeholders in the template)
+│       │   ├── photos.js         *the site's own photos: Rich's portrait, and the scaffold's placeholders
+│       │   └── projects.js       *Rich's projects, the site's own data (not the CMS)
 │       ├── _hooks/               *client-only UI hooks: useModal, usePhotoGallery (scaffold element)
 │       ├── _layout/              *Navbar.jsx and Footer.jsx
 │       ├── _lib/
@@ -82,12 +84,14 @@ root
 │       ├── feed.xml/
 │       │   └── route.js          */feed.xml: GET only, static, refreshed with the "cms" tag
 │       ├── favicon.ico, icon.svg, apple-icon.png *the RM icon (docs/site.md → Design)
+│       ├── projects/
+│       │   └── page.js           */projects: Rich's projects
 │       ├── opengraph-image.js, twitter-image.js *the site's share card, on every page but a post
 │       ├── globals.css           *global styling, the theme variables
 │       ├── layout.js             *root layout (AppWrapper, Navbar, Footer, site-wide metadata)
 │       ├── not-found.js          *the site's 404
-│       └── page.js               *home page: who Rich is, and the newest 3 posts
-├── public/                       *the site's own static files and images (or host its images on Cloudinary)
+│       └── page.js               *home page: who Rich is, the newest 3 posts, and About (his photo and story)
+├── public/                       *the site's own static files and images (rich-marafioti.jpg, the portrait)
 ├── docs/
 │   ├── cms/                      *synced unchanged from client-kit, never edited here
 │   └── site.md                   *this site's details, the abilities it uses, its quirks
@@ -329,8 +333,9 @@ Made from `rmarafioti/frontend_scaffold` (Next 16.4.6, React 19.3.1). Issue #1 (
 - `style/production-polish` (no issue, by Rich's call): the site's brutalist design, described in `docs/site.md` → Design. Fonts, palette No. 151 (light) and a near-black dark theme, a fixed navbar with the accessibility button as its last cell, sliding menus, 2px lines, the post lists as rows of cells (`post_list.module.css`), the post page's pacing (`post.module.css`), a lead-in on `/blog`, and the success modal boxed like the menus. All fades are gone, with `FadeInSection` and `useVisibility`. The shared button and link pieces are in `button.module.css`; the template's global `button` rule is gone. Left for Rich to check in production: several posts in the lists, widths between 670 and 760px, and the hover states.
 - Font size steps are 16, 18, 20 and 22px, set once in `AppWrapper.jsx` and passed to `AccessMenu.jsx` for its dots.
 - `fix/home-link-and-paragraph-lines` (no issue, Rich's fixes after the first real post): Home is highlighted on first load (Vercel's regeneration renders `/` as `/index`, which the navbar now treats as `/`), on mobile too; the mobile menu's links are not highlighted, by Rich's call. A line between post paragraphs, and bold in a post paragraph set as a section title (Space Grotesk, 1.75em), since Rich uses bold only for those; Plex Mono's real italic is loaded. The RM favicon (`icon.svg`, `favicon.ico`, `apple-icon.png`). Share cards, design B, from `_lib/shareCardImage.js`: one per post (header, subHeader) and one for the site, built static with the `cms` tag, used even for a post with images. The empty segment (`--spacer-segment`) between the home page's posts and See all posts, and between posts on `/blog`. All in `docs/site.md` → Design. Left for Rich after deploy: refresh the post's preview in LinkedIn's Post Inspector, and check Home's highlight on the deployed home page after the next CMS change.
+- `content/launch-copy-and-projects` (no issue, Rich's launch copy): the site is framed as where people in data and potential employers keep up with Rich, not only a blog. New lead-ins on `/`, `/blog` and `/contact`, and `SITE_DESCRIPTION` is "Projects, posts and what I'm working on in data." (no name, since it is the share card's subtitle under the name). The home page ends with About: Rich's portrait (`public/rich-marafioti.jpg`, `portrait` in `_data/photos.js`) and first paragraph in a row of boxed cells, the other two paragraphs boxed under it; on phones the photo is boxed on top and the text unboxed. A Projects page, `/projects`, in the navbar between Blog and Contact: the projects are the site's own data (`_data/projects.js`), not CMS content, each a cell with its name, description, Built with, and Site (globe), Code (GitHub logo) and Read the post links, each only when set. First project: Curb Mishaps, with no post yet (`postSlug: null`). The Projects lead-in is one sentence until most projects have posts.
+- Open for Rich: a visual for the project cards. Tried and dropped: the project's share card and two chart screenshots as a tab on the card, and the image in a post-row cell.
 - Open for the backend session: bold section titles are styled `<b>`, not real headings, since posts have only paragraphs and images. A heading element would come from client-kit's `posts.md` first.
-- Open for Rich: whether Blog stays a navbar link or the posts live only on `/`.
 - Open for the backend session: the architecture tree lists `AGENTS.md`, but `next dev` 16.4.6 did not write one here.
 
 ## Plan Authoring

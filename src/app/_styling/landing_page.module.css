@@ -55,3 +55,81 @@
   margin-top: calc(-1 * var(--stroke));
   border: var(--stroke) solid var(--line);
 }
+
+/* About: after the posts, spaced from them by the usual heading gap. Three boxed cells sharing
+   their lines: a row of the photo and the first paragraph beside it, then the rest of the text in
+   one cell across the full width under the row (pulling up by --stroke). The photo and the
+   paragraph split the row in half, so the photo grows to about the paragraph's height. The two
+   cells always end level: the shorter one stretches to the taller, the paragraph's cell as it
+   is, the photo by cropping a sliver at its sides (object-fit: cover) rather than distorting.
+   The photo keeps its bottom line, but there is no line between the first paragraph and the
+   rest, so the text reads as one cell wrapping around the photo, its paragraphs 1rem apart. On
+   phones the row stacks, the photo on top at the full width, uncropped, and the text under it
+   unboxed, 1.5rem below the photo. */
+.about {
+  margin-top: 2rem;
+}
+
+.aboutRow {
+  display: flex;
+}
+
+.portrait {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  border: var(--stroke) solid var(--line);
+}
+
+.aboutText,
+.aboutMore {
+  padding: 1.5rem;
+  border: var(--stroke) solid var(--line);
+}
+
+.aboutText {
+  flex: 1;
+  min-width: 0;
+  margin-left: calc(-1 * var(--stroke));
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.aboutMore {
+  padding-top: 1rem;
+  border-top: none;
+}
+
+.aboutMore p + p {
+  margin-top: 1rem;
+}
+
+@media (max-width: 667px) {
+  .aboutRow {
+    flex-direction: column;
+  }
+
+  .portrait {
+    flex: none;
+    width: 100%;
+  }
+
+  /* On phones the text is unboxed, like every other run of text on the site, under the boxed
+     photo. */
+  .aboutText,
+  .aboutMore {
+    border: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .aboutText {
+    margin-left: 0;
+  }
+
+  .aboutMore {
+    padding-bottom: 0;
+  }
+}
