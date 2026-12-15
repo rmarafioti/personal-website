@@ -1,14 +1,18 @@
 // The home page: who Rich is, in a line, his newest posts from the CMS with a link to all of them
-// on the blog, then About: his photo and his story. The page is marked up as a schema.org Person
-// in microdata (itemScope/itemProp), so search engines know who the site is about; the details
-// not shown on the page (his role, his profiles, his school) are invisible <meta>/<link> tags.
+// on the blog, then About: his photo, his story and links to his GitHub and LinkedIn. The page is
+// marked up as a schema.org Person in microdata (itemScope/itemProp), so search engines know who
+// the site is about; the details not shown on the page (his role, his school) are invisible
+// <meta>/<link> tags, and so are his profiles, as its sameAs.
 import Image from "next/image";
 import Link from "next/link";
+import { FaGithub, FaLinkedin } from "react-icons/fa6";
 
 import LatestPosts from "@/app/_components/blog/LatestPosts";
 import { portrait } from "@/app/_data/photos";
 import {
+  GITHUB_URL,
   JOB_TITLE,
+  LINKEDIN_URL,
   SAME_AS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -63,27 +67,49 @@ export default function Home() {
       </section>
       <section aria-labelledby="about" className={styles.about}>
         <h2 id="about">About</h2>
-        <div className={styles.aboutRow}>
-          {/* Half the column (at most 340px) beside the text; the whole screen's width on
-              phones, where the cells stack. */}
-          <Image
-            className={styles.portrait}
-            src={portrait.src}
-            width={portrait.width}
-            height={portrait.height}
-            alt={portrait.alt}
-            sizes="(max-width: 667px) 100vw, 340px"
-          />
-          <div className={styles.aboutText}>
-            <p>
-              I studied at the Rhode Island School of Design, where I received a
-              BFA in Illustration, then spent twenty years as a tattoo artist in
-              Chicago, the last ten running my own shop. Owning a business
-              taught me how much good decisions depend on reliable numbers, and
-              my background in the arts taught me to care about making complex
-              information clear. In 2024 I moved my career into tech.
-            </p>
-          </div>
+        {/* Half the column (at most 340px) beside the text; the whole screen's width on
+            phones, where the photo is on top. */}
+        <Image
+          className={styles.portrait}
+          src={portrait.src}
+          width={portrait.width}
+          height={portrait.height}
+          alt={portrait.alt}
+          sizes="(max-width: 667px) 100vw, 340px"
+        />
+        {/* External profiles, so they open in a new tab, as the projects' links do. Right after
+            the photo, so on phones the text can wrap around them; on wider screens the CSS
+            grid places them at the bottom of About. On phones only the icons show; the label
+            is still each link's accessible name. */}
+        <div className={styles.aboutLinks}>
+          <a
+            className={styles.aboutLink}
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FaGithub aria-hidden="true" />
+            <span className={styles.aboutLinkLabel}>GitHub</span>
+          </a>
+          <a
+            className={styles.aboutLink}
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FaLinkedin aria-hidden="true" />
+            <span className={styles.aboutLinkLabel}>LinkedIn</span>
+          </a>
+        </div>
+        <div className={styles.aboutText}>
+          <p>
+            I studied at the Rhode Island School of Design, where I received a
+            BFA in Illustration, then spent twenty years as a tattoo artist in
+            Chicago, the last ten running my own shop. Owning a business taught
+            me how much good decisions depend on reliable numbers, and my
+            background in the arts taught me to care about making complex
+            information clear. In 2024 I moved my career into tech.
+          </p>
         </div>
         <div className={styles.aboutMore}>
           <p>

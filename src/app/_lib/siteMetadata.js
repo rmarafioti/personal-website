@@ -13,11 +13,11 @@ export const SITE_DESCRIPTION =
 export const JOB_TITLE = "Analytics Engineer";
 // The home page's title: the name and the role, for searches by either.
 export const SITE_TITLE = `${SITE_NAME} | ${JOB_TITLE}`;
-// Rich's profiles elsewhere, the Person microdata's sameAs, so search engines connect them.
-export const SAME_AS = [
-  "https://www.linkedin.com/in/richmarafioti",
-  "https://github.com/rmarafioti",
-];
+// Rich's profiles elsewhere, linked under About on the home page.
+export const LINKEDIN_URL = "https://www.linkedin.com/in/richmarafioti";
+export const GITHUB_URL = "https://github.com/rmarafioti";
+// The Person microdata's sameAs, so search engines connect the profiles to the site.
+export const SAME_AS = [LINKEDIN_URL, GITHUB_URL];
 
 // metadata.alternates.types for every page: <link rel="alternate" type="application/rss+xml">,
 // so readers and newsletter vendors find the feed. A page that sets its own alternates (its
