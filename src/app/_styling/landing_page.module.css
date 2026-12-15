@@ -56,29 +56,37 @@
   border: var(--stroke) solid var(--line);
 }
 
-/* About: after the posts, spaced from them by the usual heading gap. Three boxed cells sharing
-   their lines: a row of the photo and the first paragraph beside it, then the rest of the text in
-   one cell across the full width under the row (pulling up by --stroke). The photo and the
-   paragraph split the row in half, so the photo grows to about the paragraph's height. The two
-   cells always end level: the shorter one stretches to the taller, the paragraph's cell as it
-   is, the photo by cropping a sliver at its sides (object-fit: cover) rather than distorting.
-   The photo keeps its bottom line, but there is no line between the first paragraph and the
-   rest, so the text reads as one cell wrapping around the photo, its paragraphs 1rem apart. On
-   phones the row stacks, the photo on top at the full width, uncropped, and the text under it
-   unboxed, 1.5rem below the photo. */
+/* About: after the posts, spaced from them by the usual heading gap. Boxed cells sharing their
+   lines, laid out by a grid (its areas below): a row of the photo and the first paragraph beside
+   it, then the rest of the text in one cell across the full width under the row, then the
+   profile links closing the block (each pulling up by --stroke). The photo and the paragraph
+   split the row in half, so the photo grows to about the paragraph's height. The two cells
+   always end level: the shorter one stretches to the taller, the paragraph's cell as it is, the
+   photo by cropping a sliver at its sides (object-fit: cover) rather than distorting. The photo
+   keeps its bottom line, but there is no line between the first paragraph and the rest, so the
+   text reads as one cell wrapping around the photo, its paragraphs 1rem apart. The links come
+   right after the photo in the page, for phones (below); the grid puts them last here. */
 .about {
   margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "heading heading"
+    "photo text"
+    "more more"
+    "links links";
 }
 
-.aboutRow {
-  display: flex;
+.about h2 {
+  grid-area: heading;
 }
 
 .portrait {
-  flex: 1;
-  min-width: 0;
+  grid-area: photo;
+  align-self: stretch;
   display: block;
-  height: auto;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   border: var(--stroke) solid var(--line);
 }
@@ -90,14 +98,25 @@
 }
 
 .aboutText {
-  flex: 1;
-  min-width: 0;
+  grid-area: text;
   margin-left: calc(-1 * var(--stroke));
   padding-bottom: 0;
   border-bottom: none;
 }
 
+/* The bio opens like a book chapter: its first letter larger and bold, in the copy's own font
+   (whose capital I has serifs, so it reads as a letter). 2.25em is about as large as it gets
+   while staying inside its line: larger, its top would cut into the gap above the text.
+   line-height: 0 keeps it from making its line taller, so on phones the lines still fall evenly
+   around the links. */
+.aboutText p::first-letter {
+  font-size: 2.25em;
+  font-weight: 700;
+  line-height: 0;
+}
+
 .aboutMore {
+  grid-area: more;
   padding-top: 1rem;
   border-top: none;
 }
@@ -106,18 +125,85 @@
   margin-top: 1rem;
 }
 
+/* The profile links (GitHub, LinkedIn): a row of two cells closing the About block, sharing its
+   top line with the text above and the line between them, splitting the row in half, each a
+   whole-cell link with its icon beside its label, like the projects' links. */
+.aboutLinks {
+  grid-area: links;
+  display: flex;
+  margin-top: calc(-1 * var(--stroke));
+}
+
+.aboutLink {
+  composes: cellLink from "./button.module.css";
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  font-weight: 700;
+  border: var(--stroke) solid var(--line);
+}
+
+.aboutLink + .aboutLink {
+  margin-left: calc(-1 * var(--stroke));
+}
+
+/* An icon sized with the text, as in the projects' links. */
+.aboutLink svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
 @media (max-width: 667px) {
-  .aboutRow {
-    flex-direction: column;
+  /* On phones About is plain flow, not the grid: the photo boxed on top at the full width,
+     uncropped, the links boxed under it on its left like a tab, and the text unboxed, like every
+     other run of text on the site, wrapping around the links (they float) and on under them.
+     flow-root keeps the float inside the section. */
+  .about {
+    display: flow-root;
   }
 
   .portrait {
-    flex: none;
-    width: 100%;
+    height: auto;
   }
 
-  /* On phones the text is unboxed, like every other run of text on the site, under the boxed
-     photo. */
+  /* The links are icons only: two equal square cells, sharing the photo's bottom line, each as
+     tall as three lines of the text (plus the shared line), so the text's lines fall evenly
+     around them: the first line beside them starts 1.5rem below the photo, and the first line
+     under them starts 1.5rem below them, the same as the 1.5rem at their side. (The bottom
+     margin only has to push that line under them; it lands 1.5rem down because of the cell's
+     height.) The cells grow with the Font Size setting, as the text does. Each icon is in the
+     accessibility button's proportion to its box (1.75rem in 3.25rem, about 54%), centered. Each
+     label is hidden from sight but still read, so it stays the link's accessible name. */
+  .aboutLinks {
+    float: left;
+    margin-right: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .aboutLink {
+    flex: none;
+    width: calc(3lh + var(--stroke));
+    aspect-ratio: 1;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .aboutLink svg {
+    width: 54%;
+    height: auto;
+  }
+
+  .aboutLinkLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .aboutText,
   .aboutMore {
     border: none;
