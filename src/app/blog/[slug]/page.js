@@ -2,7 +2,7 @@
 // preview when it is shared (LinkedIn reads Open Graph), with its share card as the image. Every
 // published post is built at build time; one published later renders on its first visit and is
 // cached. A post that isn't published shows the site's 404. The post is marked up as a schema.org
-// BlogPosting in microdata. After the post, a link back to every post.
+// BlogPosting in microdata. After the post, a link to the contact page, then one back to every post.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -82,6 +82,10 @@ export default async function Post({ params }) {
         <PostHeading post={post} as="h1" />
         <PostBody body={post.body} />
       </article>
+      <p className={styles.message}>
+        Comments or thoughts about this post?{" "}
+        <Link href="/contact">Message me</Link>
+      </p>
       <p className={styles.back}>
         <Link href="/blog">
           <span aria-hidden="true">← </span>All posts

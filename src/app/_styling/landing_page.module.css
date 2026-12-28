@@ -98,21 +98,11 @@
 }
 
 .aboutText {
+  composes: openingLetter from "./opening_letter.module.css";
   grid-area: text;
   margin-left: calc(-1 * var(--stroke));
   padding-bottom: 0;
   border-bottom: none;
-}
-
-/* The bio opens like a book chapter: its first letter larger and bold, in the copy's own font
-   (whose capital I has serifs, so it reads as a letter). 2.25em is about as large as it gets
-   while staying inside its line: larger, its top would cut into the gap above the text.
-   line-height: 0 keeps it from making its line taller, so on phones the lines still fall evenly
-   around the links. */
-.aboutText p::first-letter {
-  font-size: 2.25em;
-  font-weight: 700;
-  line-height: 0;
 }
 
 .aboutMore {
