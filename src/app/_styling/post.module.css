@@ -18,15 +18,26 @@
   font-weight: 600;
 }
 
-/* The site owner's line breaks show. Each paragraph is a section of the post (Rich opens each with
-   a bold lead-in), so a line separates one paragraph from the next. */
-.paragraph {
-  white-space: pre-line;
+/* A paragraph is its runs of text (<p>, which FormattedText gives white-space: pre-line) and its
+   bulleted lists (<ul>), with one blank line between them. */
+.paragraph > * + * {
+  margin-top: 1lh;
 }
 
-/* Rich's bold text is a section's title, on its own line, so it is set as a heading: the heading
-   font, at the size of the post names in the lists. */
-.paragraph b {
+/* Room for the bullets, inside the column. */
+.paragraph ul {
+  padding-left: 1.5em;
+}
+
+/* The post's first paragraph opens like a book chapter, as the home page's bio does. */
+.opening {
+  composes: openingLetter from "./opening_letter.module.css";
+}
+
+/* Bold text that opens a paragraph is the section's title, so it is set as a heading: the heading
+   font, at the size of the post names in the lists. Bold anywhere else, in the text or in a
+   bullet, stays plain bold at the text's size. */
+.titled > p:first-child > b:first-child {
   font-family: var(--heading-font);
   font-size: 1.75em;
   letter-spacing: -0.02em;
@@ -34,29 +45,72 @@
 }
 
 /* With Remove Font Style on (globals.css → .accessible-font), they take the plain font too. */
-:global(.accessible-font) .paragraph b {
+:global(.accessible-font) .titled > p:first-child > b:first-child {
   font-family: inherit;
   letter-spacing: normal;
 }
 
-.paragraph + .paragraph {
-  margin-top: 2rem;
-  padding-top: 2rem;
-  border-top: var(--stroke) solid var(--line);
+/* Images next to each other, in rows of one or two (groupImageRows.js), with the same space
+   between them as around them. A container, so the image height can follow the column's width. */
+.images {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin: 2rem 0;
 }
 
-/* A large photo never overflows its container. Framed in the line color, with room around it. */
+/* A row starts at the left. */
+.imageRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+/* Every image has one height, 80% of a 3:4 image half the row wide, and its width follows its
+   own shape (--ratio, from PostBody.jsx), so none is ever cropped. One too wide for the column
+   at that height shrinks whole to fit it. The frame is added on after the shape is worked out. */
 .image {
-  display: block;
+  --frame: calc(2 * var(--stroke));
+  --photo-height: calc(((100cqw - 2rem) / 2 - var(--frame)) * 4 / 3 * 0.8);
+  flex: 0 1 auto;
+  width: calc(var(--photo-height) * var(--ratio) + var(--frame));
+  min-width: 0;
   max-width: 100%;
   height: auto;
-  margin: 2rem 0;
   border: var(--stroke) solid var(--line);
 }
 
-/* After the post: a line, then the way back to every post. */
-.back {
+/* Each paragraph from the CMS is a section of the post, so a line separates every one from the
+   next. Images between two belong to the one they introduce, so the line goes above them. */
+.paragraph + .paragraph,
+.paragraph + .images:has(~ .paragraph) {
   margin-top: 2rem;
   padding-top: 2rem;
   border-top: var(--stroke) solid var(--line);
+}
+
+/* After the post: a line, then the invitation to write to Rich. */
+.message {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: var(--stroke) solid var(--line);
+}
+
+/* Under it, one blank line below, the way back to every post. */
+.back {
+  margin-top: 1lh;
+}
+
+/* On phones, images are always one column, starting at the left. They share one height here too,
+   70% of a 3:4 image as wide as the screen's column, so a post is quicker to scroll through. */
+@media (max-width: 667px) {
+  .imageRow {
+    flex-direction: column;
+  }
+
+  .image {
+    --photo-height: calc((100cqw - var(--frame)) * 4 / 3 * 0.7);
+    flex: none;
+  }
 }

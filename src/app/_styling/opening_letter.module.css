@@ -1,0 +1,11 @@
+/* Text that opens like a book chapter: its first letter larger and bold, in the copy's own font.
+   Composed into the text's block: the home page's bio (landing_page.module.css) and every post's
+   first paragraph (post.module.css). */
+
+/* 2.25em is about as large as the letter gets while staying inside its line: larger, its top would
+   cut into the gap above the text. line-height: 0 keeps it from making its line taller. */
+.openingLetter > p:first-child::first-letter {
+  font-size: 2.25em;
+  font-weight: 700;
+  line-height: 0;
+}

@@ -48,7 +48,7 @@ root
 │       │   ├── blog/             *LatestPosts.jsx (home), PostList.jsx (/blog), PostHeading.jsx and PostBody.jsx: how posts render
 │       │   ├── forms/            *ContactForm.jsx and FormModal.jsx (standard on every site, on /contact); NewsletterForm.jsx (in the Footer)
 │       │   ├── projects/         *ProjectList.jsx: the projects in _data/projects.js (/projects)
-│       │   ├── FormattedText.jsx *a post paragraph's formatting as React elements (docs/cms/posts.md)
+│       │   ├── FormattedText.jsx *a post paragraph as React elements: its <p>s, bulleted lists and formatting (docs/cms/posts.md)
 │       │   ├── ResponsiveImage.jsx      *scaffold element: one image, a desktop and a mobile source
 │       │   └── ResponsiveThemeImage.jsx *scaffold element: one image, a light and a dark source
 │       ├── _fonts/               *TTF fonts for the share cards (ImageResponse can't use next/font)
@@ -63,7 +63,8 @@ root
 │       │   ├── getPost.js        *one post by the /blog/[slug] param, found in getPosts()
 │       │   ├── buildFeed.js      *the posts as RSS 2.0, one teaser item per post, guid = the post's id
 │       │   ├── buildSitemap.js   *the sitemap's entries: the site's pages, then each post dated by its updatedAt
-│       │   ├── parseParagraph.js *a paragraph's text as formatting segments (docs/cms/posts.md)
+│       │   ├── groupImageRows.js *a post's neighbouring images as rows of one or two, by their shapes
+│       │   ├── parseParagraph.js *a paragraph's text as blocks (lines, lists) of formatting segments (docs/cms/posts.md)
 │       │   ├── formatPostDate.js *a postDate for display, in UTC so the day never shifts
 │       │   ├── isEmail.js        *the email check shared by the contact form and the newsletter signup
 │       │   ├── shareCardImage.js *the share card, the image a shared link shows (docs/site.md → Design)
@@ -99,7 +100,7 @@ root
 │   └── site.md                   *this site's details, the abilities it uses, its quirks
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                *copied unchanged from client-kit's templates/ci.yml: jobs cms (drift) and check (lint, test)
+│       └── ci.yml                *copied unchanged from client-kit's templates/ci.yml: jobs cms (drift) and check (lint, Prettier, test, build)
 ├── .env.example                  *the HEADLESS_CMS_* and BUTTONDOWN_API_KEY names, empty values
 ├── .gitignore                    *create-next-app's, plus !.env.example so the example is committed
 ├── .prettierignore               *docs/cms/, so npm run format never reformats the synced docs
@@ -169,7 +170,7 @@ Fast static pages and SEO are why this site exists. Don't use `cookies()`, `head
 Pages and layouts stay Server Components, so they can export `metadata` and call `getX()`. `"use client"` goes only on a small interactive island (the accessibility menu, the contact form, the mobile menu).
 
 **Never render CMS text as HTML:**
-A post paragraph's text is rendered through FormattedText (`docs/cms/posts.md`, Paragraph formatting), which builds `<b>`, `<i>` and `<a>` elements from its markup. All other CMS text is a plain React text node. Never use `dangerouslySetInnerHTML`.
+A post paragraph's text is rendered through FormattedText (`docs/cms/posts.md`, Paragraph formatting), which builds `<p>`, `<ul>`, `<li>`, `<b>`, `<i>` and `<a>` elements from its markup. All other CMS text is a plain React text node. Never use `dangerouslySetInnerHTML`.
 
 **Never render an empty field:**
 Optional CMS fields may be `null`. Skip them; never render "`null`" or an empty heading.
@@ -270,6 +271,7 @@ The boundaries, where a mistake breaks the site silently or leaks a secret:
 - **Each `getX()`:** one test of its wiring: the path, its tag and its empty value.
 - **`getPost()`:** finds the post whose slug the route param names, and returns `null` for one that isn't published.
 - **FormattedText:** every row of the rendering examples in `docs/cms/posts.md`.
+- **`groupImageRows()`:** 3:4 images pair, never more than two to a row, and an image too wide to share gets its own row, in order.
 - **The revalidate route:** `401` with the documented body for a missing header, a wrong secret, and an unset `HEADLESS_CMS_WEBHOOK_SECRET`; `200` and the cms tag expired for the right secret. For the unset-secret case, send a full `Bearer <secret>`, not `"Bearer "` with nothing after it: header values are trimmed, so it arrives as `"Bearer"` and fails on length alone, and the test would pass even with the guard deleted.
 - **`sendContactMessage()`:** a filled honeypot answers as sent without calling fetch; refuses a missing field, a bad email or an over-long name or message without calling fetch; reports a failure without calling fetch when `HEADLESS_CMS_API_URL` is unset; sends one request to the CMS's contact route with the key, the CSRF header and the message's fields; maps a 400's `fields` onto the form's fields; reports a failure on any other error or a network failure, without logging the key or the message.
 - **The contact form** shows the success modal after a 201, a CMS field message after a 400, and the general failure message otherwise.
@@ -342,6 +344,7 @@ Made from `rmarafioti/frontend_scaffold` (Next 16.4.6, React 19.3.1). Issue #1 (
 - `content/launch-copy-and-projects` (no issue, Rich's launch copy): the site is framed as where people in data and potential employers keep up with Rich, not only a blog. New lead-ins on `/`, `/blog` and `/contact`, and `SITE_DESCRIPTION` is "Projects, posts and what I'm working on in data." (no name, since it is the share card's subtitle under the name). The home page ends with About: Rich's portrait (`public/rich-marafioti.jpg`, `portrait` in `_data/photos.js`) and first paragraph in a row of boxed cells, the other two paragraphs boxed under it; on phones the photo is boxed on top and the text unboxed. A Projects page, `/projects`, in the navbar between Blog and Contact: the projects are the site's own data (`_data/projects.js`), not CMS content, each a cell with its name, description, Built with, and Site (globe), Code (GitHub logo) and Read the post links, each only when set. First project: Curb Mishaps, with no post yet (`postSlug: null`). The Projects lead-in is one sentence until most projects have posts.
 - `feat/seo` (no issue, Rich's call before launch): the home page's title is "Rich Marafioti | Analytics Engineer"; every page but a post gets its canonical URL, its own share title and URL, the feed link and the site's share card from `pageMetadata()` (`siteMetadata.js`), which names the share card since a page's own `openGraph` drops the inherited one. `/sitemap.xml` (`buildSitemap.js`, tested; static, refreshed with the `cms` tag) and `/robots.txt`. Microdata, not JSON-LD, by Rich's decision: a Person on `/` and a BlogPosting on each post (docs/site.md → SEO). `SHARE_CARD_SIZE` moved to `siteMetadata.js`. Left for Rich after deploy: check `/` and the post in Google's Rich Results Test, verify the domain in Google Search Console (a TXT record in Namecheap) and submit the sitemap, add richmarafioti.com to his LinkedIn and GitHub and link it from curbmishaps.com, and refresh the post in LinkedIn's Post Inspector before the Wednesday launch post.
 - `feat/about-profile-links` (no issue, Rich's call): About ends with GitHub and LinkedIn link cells (`GITHUB_URL` and `LINKEDIN_URL` in `siteMetadata.js`, which `SAME_AS` is built from). About is a CSS grid on desktop (looks as before, the links a row of two cells closing the block); on phones it is plain flow: the photo, then the links as two icon-only squares on its left (labels hidden but read), each three text lines tall so the unboxed bio wraps around them with even 1.5rem gaps. The links come right after the photo in the HTML so the text can wrap them, so a screen reader reaches them before the bio. The bio's first letter is larger and bold (Plex Mono 700, 2.25em) on every screen size. All in `docs/site.md` → Design → About.
+- `feat/post-lists` (issues #23 and #10): `- item` lines in a post paragraph render as a bulleted list, with `parseParagraph` and `FormattedText` copied from `docs/cms/posts.md`. `FormattedText` builds the `<p>` and `<ul>` elements, and `PostBody` holds each paragraph's in one `<div>`, so the line between sections never cuts around a list. One blank line around a list, and bold is a section title only where it opens a paragraph (`PostBody`'s `opensWithTitle`); bold anywhere else, bullets included, is plain bold at the text size, by Rich's decision (docs/site.md → Design). `ci.yml` is client-kit's newer template: the `check` job also runs the Prettier check and the build. Left for Rich after deploy: a test post in the portal with a list between two lines of text, a bold bullet and a link bullet, then delete it. Also here: above All posts, every post ends with "Comments or thoughts about this post? Message me", linking to `/contact`. Every post's first letter is larger and bold, as the bio's is (`opening_letter.module.css`, shared by both). And images in posts: one height (smaller on phones), their own shape, never cropped, at most two to a row, one column on phones (docs/site.md → Design → Images in posts); checked with placeholder photos of every shape at desktop, tablet and phone widths, in a throwaway copy outside the repo.
 - Open for Rich: a visual for the project cards. Tried and dropped: the project's share card and two chart screenshots as a tab on the card, and the image in a post-row cell.
 - Open for the backend session: bold section titles are styled `<b>`, not real headings, since posts have only paragraphs and images. A heading element would come from client-kit's `posts.md` first.
 - Open for the backend session: the architecture tree lists `AGENTS.md`, but `next dev` 16.4.6 did not write one here.
