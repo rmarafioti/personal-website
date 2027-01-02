@@ -100,14 +100,14 @@ root
 │   └── site.md                   *this site's details, the abilities it uses, its quirks
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                *copied unchanged from client-kit's templates/ci.yml: jobs cms (drift) and check (lint, Prettier, test, build)
+│       └── ci.yml                *copied unchanged from client-kit's templates/ci.yml: jobs cms (drift) and check (lint, Prettier, test, build, npm audit); actions pinned to a SHA
 ├── .env.example                  *the HEADLESS_CMS_* and BUTTONDOWN_API_KEY names, empty values
 ├── .gitignore                    *create-next-app's, plus !.env.example so the example is committed
 ├── .prettierignore               *docs/cms/, so npm run format never reformats the synced docs
 ├── .prettierrc
-├── eslint.config.mjs             *ESLint (Next.js config), run with npm run lint
+├── eslint.config.mjs             *ESLint (Next.js config, and the ban on raw HTML), run with npm run lint
 ├── jsconfig.json                 *the `@/*` → `src/*` import alias
-├── next.config.mjs               *images.remotePatterns: only this site's Cloudinary folders
+├── next.config.mjs               *images.remotePatterns: only this site's Cloudinary folders; the security headers and Content Security Policy
 ├── vitest.config.mjs             *node environment, @ → src alias, setup file, mocks and stubs reset per test
 ├── AGENTS.md                     *Next.js agent notes, written and re-added by `next dev`
 ├── CLAUDE.md                     *project context, loaded automatically every session
@@ -149,6 +149,21 @@ These are part of every 3D Web Dev client website. They are restyled per site bu
 
 Optional pieces the template ships so a site can start from them: `ResponsiveImage`, `ResponsiveThemeImage`, `usePhotoGallery`. This site is barebones and doesn't know yet which it will use, so by Rich's decision they are all kept, used or not, and are not raised as dead code. Delete one only when Rich says the site won't need it. The template's `featureOne` to `featureThree` placeholder pages were deleted, since they were live placeholder URLs, and `FadeInSection` (with its `useVisibility` hook and fade-in CSS), since the site's design has no fades.
 
+## Security
+
+The baseline every 3D Web Dev site has, copied from the template:
+
+- **Security headers** (`next.config.mjs`, on every route): no content-type guessing, no framing by other sites, only the origin sent as referrer to other sites, camera, microphone and location turned off, and HTTPS only for two years. HTTPS only leaves out `includeSubDomains` and `preload`, since the domain has a subdomain served elsewhere (`mail.richmarafioti.com`, Buttondown's).
+- **A Content Security Policy** (the same file): the browser loads scripts, styles, fonts and data only from this site, and images only from this site and 3DWD's Cloudinary account. Nothing is framed in either direction, and inline event handlers are blocked. `/_next/image` URLs keep Next.js's own, stricter policy.
+  - **Its limit:** inline scripts are allowed (`'unsafe-inline'`). Next.js puts each page's data, CMS text included, in inline scripts, and a static page can't carry a per-request nonce. Next.js's `experimental.sri` doesn't help (checked in 16.4.6): it only hashes script files. So never rendering CMS text as HTML is the main defence, and the policy limits the damage.
+  - **Development** also allows `'unsafe-eval'` and `ws:`, which React and hot reload need.
+  - **On a Vercel preview,** the policy blocks Vercel's comment toolbar, so its console errors there are expected.
+- **A lint rule against raw HTML** (`eslint.config.mjs`). It has no exceptions: this site's structured data is microdata, not JSON-LD (Patterns and Preferences).
+- **A dependency check in CI:** `npm audit --omit=dev --audit-level=high`. A new high or critical advisory fails every open PR, sync PRs included, until the package is updated.
+- **GitHub Actions pinned to a full commit SHA,** with the version in a comment, so a moved tag can't change what CI runs. `ci.yml` is never edited here: a pin is updated in client-kit's `templates/ci.yml` (its README says how), then the file is copied.
+
+**What this site allows beyond that: nothing.** It loads nothing else from elsewhere (the Embeds row of `docs/site.md`); the CMS and Buttondown are called only by the server. The policy blocks anything it doesn't list, so whenever something that loads from elsewhere is added (an iframe, an outside script, analytics, a request from the browser, another image host, a font), follow `docs/cms/client-website.md` → Security policy: allow only its origins in `next.config.mjs`, record them in the Embeds row, and test it for real. Never a bare `*` or `https:`.
+
 ## Anti-Patterns to Avoid
 
 **Never call the CMS outside `cmsFetch()`:**
@@ -170,7 +185,7 @@ Fast static pages and SEO are why this site exists. Don't use `cookies()`, `head
 Pages and layouts stay Server Components, so they can export `metadata` and call `getX()`. `"use client"` goes only on a small interactive island (the accessibility menu, the contact form, the mobile menu).
 
 **Never render CMS text as HTML:**
-A post paragraph's text is rendered through FormattedText (`docs/cms/posts.md`, Paragraph formatting), which builds `<p>`, `<ul>`, `<li>`, `<b>`, `<i>` and `<a>` elements from its markup. All other CMS text is a plain React text node. Never use `dangerouslySetInnerHTML`.
+A post paragraph's text is rendered through FormattedText (`docs/cms/posts.md`, Paragraph formatting), which builds `<p>`, `<ul>`, `<li>`, `<b>`, `<i>` and `<a>` elements from its markup. All other CMS text is a plain React text node. Never use `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML` or `insertAdjacentHTML`: `npm run lint` fails on each (Security).
 
 **Never render an empty field:**
 Optional CMS fields may be `null`. Skip them; never render "`null`" or an empty heading.
@@ -251,9 +266,9 @@ A review is read-only. It produces findings; it never edits code. Fixes are thei
 4. **Comments are necessary and true**, and every file keeps an accurate header comment.
 5. **Docs match code:** the architecture tree, `docs/site.md`, Progress, `README.md` and `.env.example` describe what is in the repo.
 6. **The integration still matches `docs/cms/`:** run the "Done when" list of `client-website.md` and of each ability doc this site uses against the code.
-7. **The Anti-Patterns still hold:** `cmsFetch` only, secrets server-only, no browser fetch or browser email, static pages, no HTML injection, no empty fields, no hardcoded content, no aesthetic styling.
+7. **The Anti-Patterns still hold:** `cmsFetch` only, secrets server-only, no browser fetch or browser email, static pages, no HTML injection (no `eslint-disable` of that rule), the security headers still sent, no empty fields, no hardcoded content, no aesthetic styling.
 8. **Every state renders:** for CMS content, nothing returned, optional fields empty, and each content case its ability doc lists; for the contact form, a field missing, a bad email, a send failure and a success; for the accessibility menu, every setting by mouse and by keyboard, on a light and a dark system.
-9. **Tooling is clean:** `npm test`, `npm run lint`, `npm run format` (no diff) and `npm run build` pass, with every page static, and the PR's CI (cms and check) is green.
+9. **Tooling is clean:** `npm test`, `npm run lint`, `npm run format` (no diff) and `npm run build` pass, with every page static, and the PR's CI (cms and check, which runs lint, the Prettier check, the tests, the build and `npm audit`) is green.
 
 ### Output
 
@@ -345,6 +360,7 @@ Made from `rmarafioti/frontend_scaffold` (Next 16.4.6, React 19.3.1). Issue #1 (
 - `feat/seo` (no issue, Rich's call before launch): the home page's title is "Rich Marafioti | Analytics Engineer"; every page but a post gets its canonical URL, its own share title and URL, the feed link and the site's share card from `pageMetadata()` (`siteMetadata.js`), which names the share card since a page's own `openGraph` drops the inherited one. `/sitemap.xml` (`buildSitemap.js`, tested; static, refreshed with the `cms` tag) and `/robots.txt`. Microdata, not JSON-LD, by Rich's decision: a Person on `/` and a BlogPosting on each post (docs/site.md → SEO). `SHARE_CARD_SIZE` moved to `siteMetadata.js`. Left for Rich after deploy: check `/` and the post in Google's Rich Results Test, verify the domain in Google Search Console (a TXT record in Namecheap) and submit the sitemap, add richmarafioti.com to his LinkedIn and GitHub and link it from curbmishaps.com, and refresh the post in LinkedIn's Post Inspector before the Wednesday launch post.
 - `feat/about-profile-links` (no issue, Rich's call): About ends with GitHub and LinkedIn link cells (`GITHUB_URL` and `LINKEDIN_URL` in `siteMetadata.js`, which `SAME_AS` is built from). About is a CSS grid on desktop (looks as before, the links a row of two cells closing the block); on phones it is plain flow: the photo, then the links as two icon-only squares on its left (labels hidden but read), each three text lines tall so the unboxed bio wraps around them with even 1.5rem gaps. The links come right after the photo in the HTML so the text can wrap them, so a screen reader reaches them before the bio. The bio's first letter is larger and bold (Plex Mono 700, 2.25em) on every screen size. All in `docs/site.md` → Design → About.
 - `feat/post-lists` (issues #23 and #10): `- item` lines in a post paragraph render as a bulleted list, with `parseParagraph` and `FormattedText` copied from `docs/cms/posts.md`. `FormattedText` builds the `<p>` and `<ul>` elements, and `PostBody` holds each paragraph's in one `<div>`, so the line between sections never cuts around a list. One blank line around a list, and bold is a section title only where it opens a paragraph (`PostBody`'s `opensWithTitle`); bold anywhere else, bullets included, is plain bold at the text size, by Rich's decision (docs/site.md → Design). `ci.yml` is client-kit's newer template: the `check` job also runs the Prettier check and the build. Left for Rich after deploy: a test post in the portal with a list between two lines of text, a bold bullet and a link bullet, then delete it. Also here: above All posts, every post ends with "Comments or thoughts about this post? Message me", linking to `/contact`. Every post's first letter is larger and bold, as the bio's is (`opening_letter.module.css`, shared by both). And images in posts: one height (smaller on phones), their own shape, never cropped, at most two to a row, one column on phones (docs/site.md → Design → Images in posts); checked with placeholder photos of every shape at desktop, tablet and phone widths, in a throwaway copy outside the repo.
+- `feat/security-baseline` (issue #27): the template's security headers, Content Security Policy, raw HTML lint rule, and client-kit's `ci.yml` with the dependency check and pinned actions (Security above). The policy allows nothing beyond the template's. Checked in Chrome on production and dev servers: no policy errors on any page, a post's CMS images load, and Rich's real newsletter signup worked. Left for Rich after deploy: `curl -I https://www.richmarafioti.com` shows the headers.
 - Open for Rich: a visual for the project cards. Tried and dropped: the project's share card and two chart screenshots as a tab on the card, and the image in a post-row cell.
 - Open for the backend session: bold section titles are styled `<b>`, not real headings, since posts have only paragraphs and images. A heading element would come from client-kit's `posts.md` first.
 - Open for the backend session: the architecture tree lists `AGENTS.md`, but `next dev` 16.4.6 did not write one here.

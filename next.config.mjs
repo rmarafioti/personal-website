@@ -1,5 +1,6 @@
 // Next.js config. next/image may load remote images only from this website's own Cloudinary
-// folders (docs/cms/client-website.md → Images), never from all of res.cloudinary.com.
+// folders (docs/cms/client-website.md → Images), never from all of res.cloudinary.com. Every
+// route sends the security headers below (CLAUDE.md → Security).
 
 // This website's CMS media folder (docs/site.md), given by the CMS.
 const MEDIA_FOLDER = "richmarafioti";
@@ -7,8 +8,53 @@ const MEDIA_FOLDER = "richmarafioti";
 // folder, which holds the kept scaffold hero in _data/photos.js. Rich's own images are in public/.
 const STATIC_FOLDER = "frontend_scaffold";
 
+// Development only: React needs eval for its error messages, and hot reload needs a websocket.
+const IS_DEV = process.env.NODE_ENV === "development";
+
+// What the browser may load, and from where. This site loads nothing from elsewhere but images from
+// 3DWD's Cloudinary account, so the policy allows nothing else. Anything new that loads from another
+// origin is blocked until that origin is added to the directive docs/cms/client-website.md →
+// Security policy names, and recorded in docs/site.md. The CMS and Buttondown aren't listed: only
+// the server calls them.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  // 'unsafe-inline' because Next.js puts each page's data in inline scripts, and a static page
+  // can't carry the per-request nonce that would allow only those.
+  `script-src 'self' 'unsafe-inline'${IS_DEV ? " 'unsafe-eval'" : ""}`,
+  // Inline event handlers (onerror="...") stay blocked all the same.
+  "script-src-attr 'none'",
+  // 'unsafe-inline' because next/image and Next.js's own error pages use inline styles.
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' https://res.cloudinary.com/dzpne110u/",
+  "font-src 'self'",
+  `connect-src 'self'${IS_DEV ? " ws:" : ""}`,
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // The same rule as frame-ancestors, for browsers that don't support it.
+  { key: "X-Frame-Options", value: "DENY" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+  // Two years. No includeSubDomains or preload: the domain may have subdomains served elsewhere
+  // (mail.richmarafioti.com is Buttondown's), and one without HTTPS would stop working.
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async headers() {
+    return [{ source: "/(.*)", headers: SECURITY_HEADERS }];
+  },
   images: {
     remotePatterns: [
       // Uploads from the CMS: production, then local testing.
